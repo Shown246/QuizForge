@@ -1,5 +1,54 @@
 # Implementation progress
 
+## Capacity work — 18 November 2026
+
+QA-04 is complete: guarded isolated generation verified 100 synthetic owners,
+2,000 quizzes, 4,000 versions, 20,000 completed attempts and 400,000 answers.
+Actual hosted mixed scenarios assert scores/progress, immutable review, response
+disclosure, same-submit retry and cross-owner denial. See the [capacity report](runbooks/CAPACITY_2026-11-18.md)
+for commands, failed measurements and limits. QA-05 remains in progress and its
+OPS-07 prerequisite still includes the owner's explicitly deferred live email.
+
+The initial 900-second run missed all latency targets and lost eight actors;
+it is not accepted as ten-concurrent evidence. Changes reduce redundant study
+authentication requests while keeping caller JWTs and authoritative restricted
+database gates, move the test app to Mumbai beside the actual source database,
+and move large imports to the existing parser in a cancellable Worker. A separate
+protected test deployment at commit `6b98df31446e076fb15727deadacfa7337f1931f`
+(`dpl_6tQgP4ke5vx3vjUEPXe4TyGQS4fq`, `bom1`) is being measured; main's compatible
+development deployment remains in maintenance mode. [ADR 0004](adr/0004-measured-study-and-import-performance.md)
+records the trust boundary and evidence behind these refinements.
+
+Hosted Pixel 7 emulation with 4x CPU throttling measures ordinary 100-question
+input-to-paint **115–239 ms**, validation ready **145–342 ms**. Exact 2 MiB source
+still takes **4,612–5,277 ms** to paint and **4,709–9,895 ms** to finish validation.
+Oversize draft retention, obsolete result rejection and worker-unavailable draft
+retention pass. This is Chromium emulation, not an actual phone measurement.
+
+The full-workload local compact-text backup measures **16,771,326 encrypted
+bytes**, **97,176,425 PostgreSQL protocol bytes** and **89.371 seconds**; decryption,
+manifest hashes and counts pass. Seven measured archives use **117,399,282 bytes**.
+The 31-day protocol projection is about **3.012 GB**, excluding transport overhead
+and other traffic. The prior expanded-wire projection exceeded 5 GB/month and is
+superseded. Version-1 archive contents/reader and precise timestamps are preserved;
+real-Postgres text-value/cursor-boundary tests pass. Local decryption is not a
+private uploaded receipt or a new full-target restore.
+
+The owner enabled BACKUPS_ENABLED=true and updated BACKUP_CONFIGURATION to the
+measured **20 MiB/archive maximum** and **400,000,000-byte storage allocation**.
+MONITORING_ENABLED remains unset. First natural scheduled execution still needs
+evidence; seven-day retention and no-payment-method zero-spend policy remain.
+Before large tests, owner-reported Supabase uncached egress was **0.033/5 GB**,
+cached **0/5 GB**. Refresh the provider meter after tests rather than infer billing
+from response-body or PostgreSQL protocol bytes.
+
+Latest local regression: 41 unit tests, 39 database integration tests and all
+20 desktop/mobile identity journeys pass after the authentication changes. The
+extended authoring journey also passes desktop/mobile after the final large-paste
+newline/focus/retention change. Typecheck, lint, dependency boundaries and production
+build pass; both real encrypted-export/wire-parity checks pass. Hosted performance
+acceptance and final source publication/CI are separate remaining checks.
+
 ## Current M5 evidence — 17 November 2026
 
 Owner: Codex. Operational foundations are implemented and locally verified;

@@ -9,10 +9,11 @@ in TASKS. It records a controlled restore, not a production launch.
 
 | Resource | Observed state |
 | --- | --- |
-| Supabase | Isolated development project `sbbkhwkbhnylhnpsriru`; PostgreSQL 17.12; 39 applied migrations, 17 forced-RLS application tables |
-| Restore target | Separate empty Free project `rfryfvfotojnjhtxriep`, PostgreSQL 17.12; controlled archived-schema/Auth/application restore and desktop/mobile checks pass; no routed traffic |
+| Supabase | Isolated development project `sbbkhwkbhnylhnpsriru`, Mumbai (`ap-south-1`, verified session-pooler region); PostgreSQL 17.12; 39 applied migrations, 17 forced-RLS application tables |
+| Restore target | Separate Free project `rfryfvfotojnjhtxriep`, Singapore, PostgreSQL 17.12; initially empty, now contains the controlled archived-schema/Auth/application restore; desktop/mobile checks pass; no routed traffic. Do not reset or reuse as an empty target. |
 | Source | Private `Shown246/QuizForge`; owner confirmed creation; GitHub API read/write verified |
 | Vercel | Hobby account; dedicated `quizforge-development`, ID `prj_jlRCYZCYJDqxhE06ZuXcItBFiBl6`; Node 24.x; function region explicitly configured to `sin1`; default deployment access protection retained |
+| Hosted capacity test | Separate protected `quizforge-load-test`, ID `prj_bnYAhQrXSL08LRdoUtEtOY3VYlQD`; Node 24.x, Mumbai `bom1` matching the actual development DB. Synthetic isolated data, no SMTP. This is not the maintenance-protected development deployment or a release candidate. |
 | Local runtime | Node 24.18.0/npm 11.15.0; Next 16.4.6; no Docker, per ADR 0001 |
 | Export tools | `pg` 8.23.1; age 1.3.2, upstream release archives verified against pinned SHA-256; fflate 0.8.3 for bounded ZIP read-back |
 | Mail | Local capture and SMTP TLS/authentication verified; no real test message sent; owner deferred deployed Gmail/inbox tests |
@@ -141,6 +142,14 @@ Failures produce a failed workflow and failure heartbeat where the app is
 reachable. Never treat dispatch, a skipped job or an upload acknowledgement alone
 as success. GitHub schedules can be delayed/dropped.
 
+The backup job and hosted database CI job share the
+`quizforge-development-database` concurrency group. Fresh-schema tests temporarily
+change the isolated database catalog; they must not overlap a consistent export.
+Both use `cancel-in-progress: false` and `queue: max`, retaining queued jobs rather
+than replacing the one pending slot. Workflow-level backup concurrency also queues
+manual/scheduled invocations. Queued time is not a successful snapshot; continue
+checking the actual last verified snapshot. [GitHub concurrency semantics](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
+
 Manual dispatch is allowed for a bounded proof while schedules remain disabled.
 Enable BACKUPS_ENABLED=true only after manual encrypted export, trusted receipt
 retrieval, seven-day-plus-journal storage measurement, remaining account compute,
@@ -162,8 +171,13 @@ the GitHub email/notification. A failed job alone is not treated as delivery pro
 On 17 November the owner read account-wide GitHub billing: compute **$0.28 used /
 $12 included**, Actions storage **0 GB displayed / 0.5 GB included**. The storage
 display is rounded, not a measured zero. This repository separately gates current
-artifact bytes plus eight 5 MiB maximum snapshots below 85% of its 100,000,000-byte
-allocation. The measured manual monitor uses one rounded Linux billing minute;
+artifact bytes plus eight maximum snapshots below 85% of its allocation. After
+the representative workload measured 16,771,326 encrypted bytes per archive, the
+owner updated BACKUP_CONFIGURATION to a **20 MiB archive maximum** and
+**400,000,000-byte artifact allocation**. Seven measured archives use 117,399,282
+bytes; eight maximum-size reservations use 167,772,160 bytes, plus current artifacts.
+This replaces the original 5 MiB/100,000,000-byte small-fixture configuration.
+The measured manual monitor uses one rounded Linux billing minute;
 744 hourly probes in a 31-day month would consume about $4.464 of included credit
 at the checked $0.006/minute rate, before retries, backups, journal and CI. This is
 a measured-runtime estimate, not a reservation or guarantee. Keep headroom, review
@@ -171,6 +185,16 @@ account usage daily while piloting and retain the owner's no-payment-method
 zero-spend control. Never record the rounded dashboard storage display as an exact
 zero in capacity observations. Current run/job/artifact evidence and account usage
 must be refreshed before enabling or expanding any schedule.
+
+The owner enabled **BACKUPS_ENABLED=true**. The schedule remains 22:17 UTC /
+04:17 Dhaka, seven-day retention. A natural scheduled receipt still needs to be
+observed; a manual proof does not satisfy that gate. MONITORING_ENABLED remains
+unset while live email/worker readiness is intentionally deferred. Before the
+large export and hosted load work, the owner reported Supabase organization
+uncached egress **0.033/5 GB**, cached **0/5 GB**. Provider usage can lag; refresh
+it after testing. PostgreSQL protocol byte counts exclude TLS/IP overhead and
+do not replace the provider's billing meter. See the capacity report for measured
+workload data and the conservative monthly projection.
 
 ## Independent deletion journal
 

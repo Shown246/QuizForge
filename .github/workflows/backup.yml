@@ -9,10 +9,17 @@ permissions:
 concurrency:
   group: quizforge-encrypted-backup
   cancel-in-progress: false
+  queue: max
 jobs:
   backup:
     # Explicit operator gate: schedules stay off until free-budget/key checks pass.
     if: github.event.repository.private == true && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.BACKUPS_ENABLED == 'true')
+    # Fresh-schema CI temporarily changes this isolated database's catalog.
+    # Serialize the snapshot with that job; retain queued work instead of canceling it.
+    concurrency:
+      group: quizforge-development-database
+      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

@@ -970,7 +970,7 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 - [ ] Complete
 
-**Owner:** Codex · **State:** IN_PROGRESS · Supabase project-scoped access, private GitHub repository and isolated Vercel project are verified/configured. Production, key custody, email recipients and actual free-budget evidence remain; see [operations runbook](./runbooks/OPERATIONS.md).
+**Owner:** Codex · **State:** IN_PROGRESS · Supabase project-scoped access, private GitHub repository, protected Vercel projects and separate clean-target restore are verified/configured. Owner confirmed independent backup-key custody, no saved GitHub payment method, initial account compute/storage and Supabase egress figures; full-workload capacity evidence is being measured. Production origins/bot controls, live email recipients/integration (owner-deferred) and remaining operating gates are pending; see [operations runbook](./runbooks/OPERATIONS.md).
 
 **Kind:** EXTERNAL · **Depends on:** FND-01
 
@@ -1018,7 +1018,7 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 - [ ] Complete
 
-**Owner:** Codex · **State:** IN_PROGRESS · Actual manual private backup runs 44098558421 and 44101609406 pass upload/download/hash/retention/heartbeat and local decryption. Owner confirms an independent key copy, GitHub $0.28/$12 included compute and rounded 0/0.5 GB storage. Measured backup/monitor jobs take 58/14 seconds; failure notification arrived. Independent BACKUPS_ENABLED gate is prepared; actual scheduled-run evidence remains required.
+**Owner:** Codex · **State:** IN_PROGRESS · Actual manual private backup runs 44098558421 and 44101609406 pass upload/download/hash/retention/heartbeat and local decryption. Owner confirms an independent key copy, GitHub $0.28/$12 included compute and rounded 0/0.5 GB storage. BACKUPS_ENABLED=true is owner-enabled; MONITORING_ENABLED remains unset. Full-workload local archive measures 16,771,326 bytes; owner updated the private secret to 20 MiB/archive and a 400 MB artifact allocation. Full-workload private upload and actual scheduled-run evidence remain required; see [capacity evidence](./runbooks/CAPACITY_2026-11-18.md).
 
 **Kind:** EXTERNAL · **Depends on:** OPS-01, OPS-03
 
@@ -1054,7 +1054,7 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 - [ ] Complete
 
-**Owner:** Codex · **State:** IN_PROGRESS · [Runbook](./runbooks/OPERATIONS.md) records implemented commands, retention, recovery/key boundaries, free-service compatibility and external gates. Another-operator walkthrough, measured load, notification delivery and full restore are still required.
+**Owner:** Codex · **State:** IN_PROGRESS · [Runbook](./runbooks/OPERATIONS.md) records implemented commands, retention, recovery/key boundaries, free-service compatibility and external gates. Owner-confirmed notification delivery and the controlled restore pass; [capacity measurements](./runbooks/CAPACITY_2026-11-18.md) record actual workload limitations. Another-operator walkthrough, accepted load results, complete recovery coverage and task prerequisites remain required.
 
 **Kind:** VERIFY · **Depends on:** OPS-02, OPS-04, OPS-05, OPS-07, QA-05, LIFE-07
 
@@ -1098,9 +1098,9 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 ### QA-04 — Build representative load data and scenarios
 
-- [ ] Complete
+- [x] Complete
 
-**Owner:** Codex · **State:** IN_PROGRESS · Preparing guarded isolated synthetic fixtures and actual Auth/HTTP mixed-load scenarios for the M5 capacity gate. Fixture preparation is separate from measured normal throttling; no email or production target is allowed.
+**Owner:** Codex · **Evidence:** Guarded isolated generation created and verified 100 synthetic owners, 2,000 quizzes, 4,000 versions, 20,000 completed attempts and 400,000 answers through restricted application RPCs. Configurable actual Auth/HTTP mixed scenarios assert scores, immutable review, progress, disclosure, same-submit retry and cross-owner denial; separate 100-question/exact-2 MiB browser fixtures exercise validation. Preparation is separate from measured normal throttling. [Commands, safety guards and measurement limits](./runbooks/CAPACITY_2026-11-18.md). Performance acceptance remains QA-05.
 
 **Kind:** CODE · **Depends on:** PLAY-08, PROG-03, FND-08
 
@@ -1111,6 +1111,8 @@ Local Supabase, synthetic data, and email capture support development while exte
 ### QA-05 — Measure load, capacity, and import responsiveness
 
 - [ ] Complete
+
+**Owner:** Codex · **State:** IN_PROGRESS · First hosted 15-minute run missed latency targets and lost actors; no successful ten-concurrent result is inferred. After measured authentication/region/import improvements, ordinary 100-question hosted mobile-emulated repaint is 115–239 ms; exact 2 MiB input remains slow. A fresh ten-learner run and representative private backup proof are in progress. OPS-07/live email prerequisites remain owner-deferred. [Evidence](./runbooks/CAPACITY_2026-11-18.md).
 
 **Kind:** VERIFY · **Depends on:** QA-04, OPS-07
 
