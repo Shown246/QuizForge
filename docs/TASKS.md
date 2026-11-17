@@ -1100,6 +1100,8 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 - [ ] Complete
 
+**Owner:** Codex · **State:** IN_PROGRESS · Preparing guarded isolated synthetic fixtures and actual Auth/HTTP mixed-load scenarios for the M5 capacity gate. Fixture preparation is separate from measured normal throttling; no email or production target is allowed.
+
 **Kind:** CODE · **Depends on:** PLAY-08, PROG-03, FND-08
 
 **Deliver:** Add isolated synthetic data generation for 100 accounts, up to 20 quizzes/account, average 20 questions, two versions, ten completed attempts/quiz, and separate maximum payload/question fixtures. Add reproducible mixed read/import/check/submit/progress load scenarios.

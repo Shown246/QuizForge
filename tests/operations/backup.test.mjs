@@ -24,7 +24,7 @@ test('real snapshot preserves IDs/history/versions and retry protection, encrypt
         await db.query('set local role authenticated');await db.query("select set_config('request.jwt.claims',$1,true)",[JSON.stringify({sub:users[0].id,role:'authenticated'})]);
         const rpc=async(name,input)=>(await db.query(`select public.${name}($1::jsonb) as data`,[JSON.stringify(input)])).rows[0].data;
         const collection=(await rpc('quizforge_collections',{operation:'create',key:randomUUID(),name:'Backup fixture'})).data;
-        const q=(await rpc('quizforge_quizzes',{operation:'create',key:randomUUID(),collectionId:collection.id,title:'Original বাংলা',document:{schemaVersion:1,questions:[{text:'বাংলা é',options:['A','B'],correctAnswerIndex:0}]}})).data;
+        const q=(await rpc('quizforge_quizzes',{operation:'create',key:randomUUID(),collectionId:collection.id,title:'Original বাংলা',document:{schemaVersion:1,questions:[{text:'বাংলা é',options:['A','B'],correctAnswerIndex:0},{text:'Second question',options:['A','B'],correctAnswerIndex:0},{text:'Third question',options:['A','B'],correctAnswerIndex:0}]}})).data;
         const a=(await rpc('quizforge_attempts',{operation:'start',key:randomUUID(),id:q.id,expectedVersionId:q.versionId,mode:'exam'})).data;
         await rpc('quizforge_attempts',{operation:'submit',id:a.id,confirmUnanswered:true,answers:a.questions.map(x=>({questionId:x.id,selectedOptionIndex:0}))});
         const expired=(await rpc('quizforge_attempts',{operation:'start',key:randomUUID(),id:q.id,expectedVersionId:q.versionId,mode:'practice'})).data;
@@ -33,16 +33,17 @@ test('real snapshot preserves IDs/history/versions and retry protection, encrypt
         await db.query("update app_private.attempts set started_at=now()-interval '2 days',expires_at=now()-interval '1 day' where id=$1",[expired.id]);
         await db.query('alter table app_private.attempts enable trigger guard_attempt');
         await db.query('update auth.users set recovery_token=$1 where id=$2',['never-export-this-token',users[0].id]);
-        const options={projectRef:new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname.split('.')[0],ownerIds:users.map(u=>u.id)};
+        const options={projectRef:new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname.split('.')[0],ownerIds:users.map(u=>u.id),fetchRows:2};
         const lines=[];for await(const line of snapshotLines(db,options))lines.push(line);
         const verified=await validateRecords(lines.map(line=>JSON.parse(line)));
+        const answerRows=lines.map(line=>JSON.parse(line)).filter(r=>r.table==='app_private.attempt_answers');assert.equal(answerRows.length,3);assert.ok(answerRows.every(r=>r.row.attempt_id===a.id&&r.row.owner_id===users[0].id));
         assert.equal(verified.header.partial,true);assert.equal(verified.manifest.tables.find(t=>t.table==='app_private.attempts').count,1);
         const content=lines.join('');assert.ok(!content.includes('never-export-this-token'));assert.ok(content.includes(q.versionId));assert.ok(content.includes(a.id));assert.ok(!lines.map(line=>JSON.parse(line)).some(r=>r.table==='app_private.attempts' && r.row?.id===expired.id));assert.ok(content.includes('attempt-retired'));
         const account=lines.map(line=>JSON.parse(line)).find(r=>r.table==='auth.users' && r.row?.id===users[0].id).row;
         for(const [key,value]of Object.entries(clearedAuth))assert.equal(account[key],value);
         await verifyRestoredData(db);
         const filename=path.join(directory,'backup.age');const receipt=await encryptedExport(db,filename,options);
-        assert.equal(receipt.uploaded,false);const encrypted=await readFile(filename);assert.ok(!encrypted.includes(Buffer.from('Original')));assert.ok(!encrypted.includes(Buffer.from(users[0].id)));
+        assert.equal(receipt.uploaded,false);assert.ok(receipt.logicalBytes>receipt.encryptedBytes);assert.ok(receipt.sourceProtocolBytes>0);const encrypted=await readFile(filename);assert.ok(!encrypted.includes(Buffer.from('Original')));assert.ok(!encrypted.includes(Buffer.from(users[0].id)));
         const opened=await verifyArchive(filename,identity,receipt.sha256);assert.deepEqual(opened.manifest.tables,verified.manifest.tables);
         await assert.rejects(verifyArchive(filename,identity,'a'.repeat(64)),/digest/);
         const broken=lines.map(line=>JSON.parse(line));broken.splice(broken.findIndex(r=>r.table==='app_private.attempts'),1);await assert.rejects(validateRecords(broken),/manifest/);
