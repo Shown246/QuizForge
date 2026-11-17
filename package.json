@@ -36,7 +36,8 @@
     "ops:status": "node --env-file=.env scripts/operations/monitor.mjs",
     "backup:export": "node --env-file=.env scripts/operations/backup.mjs",
     "backup:inspect": "node --env-file=.env scripts/operations/restore.mjs",
-    "test:backup": "node --env-file=.env --test tests/operations/backup.test.mjs"
+    "test:backup": "node --env-file=.env --test tests/operations/backup.test.mjs",
+    "test:journal-live": "node --env-file=.env scripts/operations/prove-journal.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

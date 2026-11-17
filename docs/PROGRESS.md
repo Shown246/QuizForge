@@ -6,8 +6,10 @@ Owner: Codex. Operational foundations are implemented and locally verified;
 **M5 is not complete**. Supabase MCP matches the isolated development project.
 The owner created private `Shown246/QuizForge` and approved Vercel team access.
 A dedicated Hobby `quizforge-development` project is configured for Node 24.x
-and `sin1`, with default deployment protection retained. Source publication and
-remote/deployed evidence are tracked separately. Earlier sections are historical.
+and `sin1`, with default deployment protection retained. Source and actual clean
+CI are verified at commit `119e3346b084e469aba3599fc6c534cefe71292c`; Git tree
+`ff42a1da4b5bb8fabee642d6a4ed8c27fdf86e6d` matches local source bytes exactly.
+Earlier sections are historical.
 
 - Migration `20261117122013_operational_readiness.sql` passed a rolled-back
   migration/service-role snapshot check, then applied to the isolated hosted
@@ -24,7 +26,7 @@ remote/deployed evidence are tracked separately. Earlier sections are historical
   plaintext dump files. Sessions/mail/rate/recovery/action-token state and expired
   drafts are excluded; history and retired start-key protection remain.
 - `npm run test:backup`: a real-Postgres synthetic encrypted export/read-back
-  test passes. Latest fixture archive: **57,937 bytes**, not a capacity workload.
+  test passes. A fixture archive measured **58,300 bytes**, not a capacity workload.
   It covers original IDs, pinned history, Unicode, token/expired-row exclusion,
   retry protection, manifest/hash checks, corruption/truncation and cleanup.
   This is **not a clean-target Auth-linked restore**. The CLI is inspection-only;
@@ -33,12 +35,18 @@ remote/deployed evidence are tracked separately. Earlier sections are historical
   artifact download, SHA-256/AES-GCM verification, exact intent and retention before
   returning a purge receipt. Dispatch alone fails closed. fflate 0.8.3 is pinned
   for bounded ZIP read-back; install audit found zero issues. Contract tests cover
-  public storage, conflicting intent and credential-free storage redirects. Actual
-  durable receipts/retention and complete independent replay remain external gates.
+  public storage, conflicting intent and credential-free storage redirects.
+  A real opt-in synthetic proof passed at 13:27:52 UTC: artifact **14331544854**,
+  digest `3200a3f9a51400eb933be8f15c39bbbd43155eba094891e17a69ed70b164f2bf`,
+  authenticated expiry **2026-12-01 13:27:31.823 UTC**. Repeated persist returns the
+  same receipt. No account/quiz was changed. Complete independent restoration
+  coverage, operational scheduling and task prerequisites remain gates.
 - Save/check/submit handlers log safe outcomes/request IDs/durations and use the
   pinned Next `after()` API for bounded post-response counters. Maintenance mode
-  closes app/Auth/internal HTTP routes before session IO; provider isolation is
-  additionally required. Status/backup routes use separate machine credentials.
+  closes learner/Auth/content-mutation HTTP routes before session IO; provider
+  isolation is additionally required. Separately authenticated aggregate status
+  and backup metadata remain available during an incident. Status/backup routes
+  use distinct machine credentials and protected automation headers.
 - Alerts share one source: five-minute mail age, 26-hour backup cutoff, failed/stale
   workers, deletion delay, unavailable writes and 70/85/95% capacity. Missing usage
   is unknown. `npm run ops:status` correctly exits **1** for unconfigured backup,
@@ -48,7 +56,7 @@ remote/deployed evidence are tracked separately. Earlier sections are historical
   remain disabled pending real operating inputs. Trusted-main repository secrets
   replace unsupported private Free environment secrets (ADR 0003). No paid feature,
   public storage, registration cap or history/retention reduction was introduced.
-- Checks pass: **40 unit tests**, **39 integration tests**, **16 database boundary
+- Checks pass: **41 unit tests**, **39 integration tests**, **16 database boundary
   and fresh-schema checks**, **4 public browser smoke tests**, and **20 desktop/mobile
   identity/authoring/attempt/progress/deletion journeys**. Typecheck, lint, dependency
   boundaries and production build pass. Browser-secret audit: **27 assets**, no
@@ -58,14 +66,30 @@ remote/deployed evidence are tracked separately. Earlier sections are historical
   decoded UTF-8 incorrectly. No successful remote verification is claimed from
   them. Publication framing is corrected to ASCII-safe JSON, with an independently
   computed full Git tree hash required to match the API before updating main.
+- Both jobs in [clean GitHub run 44090196628](https://github.com/Shown246/QuizForge/actions/runs/44090196628)
+  pass, including hosted integration, fresh schema/type replay, encrypted-export
+  checks and all 20 identity browser journeys. This closes FND-08, DB-06 and the
+  remaining CI prerequisite of MAIL-05; it does not prove deployed Gmail.
+- Development deployment `dpl_FjDtYzocSXFWjg2CTyvtyqQVZFQx` built successfully,
+  serving `https://quizforge-development-showns-projects.vercel.app`. Authenticated
+  MCP fetch verifies the intended private/no-store MAINTENANCE 503, security
+  headers and Retry-After. Operator configuration updates require a new compatible
+  deployment; this protected development project is not open registration.
+- Gmail TLS/authentication verified locally without sending mail. The owner
+  explicitly left live email testing pending. No SMTP credentials were uploaded.
+  The owner confirms no saved GitHub payment method, so usage beyond included
+  quotas is blocked. Whole-account storage/compute headroom is still unmeasured.
+- A persistent age identity is generated outside the repository under the owner's
+  private user profile; only its public recipient is in local setup configuration.
+  It was not uploaded. Independent/offline key custody is not yet verified.
 - [Runbook](runbooks/OPERATIONS.md), ADR 0002/0003, README, architecture, environment
   example and TASKS record the exact recovery/rotation/retention behavior and gates.
   Provider advisories identify the intentional restricted learner-RPC SECURITY
   DEFINER boundary; no broad privilege change was made. The separate Auth password
   protection advisory remains a deployment review item without a paid upgrade.
 
-Still required: actual remote CI; designated-recipient deployed Gmail; production
-origins/bot controls; real stored backup/journal receipts; account-wide zero-spend,
+Still required: designated-recipient deployed Gmail (owner-deferred); production
+origins/bot controls; real stored backup receipts and scheduled execution; account-wide
 storage and runner measurements; key custody/recovery; delivered alerts; complete
 deletion-aware clean-target restore with sign-in/recovery/isolation; measured
 100-account/10-concurrent/15-minute capacity, accessibility and operator walkthrough.

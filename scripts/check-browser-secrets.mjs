@@ -1,5 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
+for(const filename of ['.local/journal-runtime.env','.local/worker-runtime.env'])try{process.loadEnvFile(filename);}catch(error){if(error.code!=='ENOENT')throw error;}
 const secrets = ['SUPABASE_ADMIN_KEY','SUPABASE_DB_URL','AUTH_EMAIL_HOOK_SECRET','OUTBOX_ENCRYPTION_KEY','OUTBOX_PREVIOUS_KEYS','EMAIL_WORKER_SECRET','MAINTENANCE_WORKER_SECRET','MONITOR_WORKER_SECRET','BACKUP_WORKER_SECRET','JOURNAL_GITHUB_TOKEN','JOURNAL_ENCRYPTION_KEY','JOURNAL_PREVIOUS_KEYS','SESSION_PROOF_SECRET','SMTP_APP_PASSWORD','SMTP_PASS'].map(key => process.env[key]).filter(Boolean);
+try{secrets.push((await readFile('.local/vercel-bypass.secret','utf8')).trim());}catch(error){if(error.code!=='ENOENT')throw error;}
 if (!process.env.SUPABASE_ADMIN_KEY || !process.env.SUPABASE_DB_URL)
     throw new Error('Both operational settings are required for the bundle audit.');
 let count = 0;

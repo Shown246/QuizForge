@@ -24,7 +24,7 @@ try{
     const encrypted=files['backup.age'],stored=files['backup.age.receipt.json'];
     if(Object.keys(files).length!==2 || !encrypted || !stored || encrypted.length!==receipt.encryptedBytes || createHash('sha256').update(encrypted).digest('hex')!==receipt.sha256 || Buffer.from(stored).toString('utf8')!==(await readFile(filename,'utf8')))throw new Error();
     const digest=createHash('sha256').update(JSON.stringify({artifactId:artifact.id,archiveDigest:artifact.digest,...receipt})).digest('hex');
-    const status=await fetch(new URL('/api/internal/backup-status',process.env.APP_ORIGIN),{method:'POST',headers:{Authorization:`Bearer ${process.env.BACKUP_WORKER_SECRET}`,'Content-Type':'application/json'},body:JSON.stringify({operation:'backup-success',snapshotAt:receipt.snapshotAt,receiptDigest:digest}),redirect:'error',signal:AbortSignal.timeout(15000)});
+    const status=await fetch(new URL('/api/internal/backup-status',process.env.APP_ORIGIN),{method:'POST',headers:{Authorization:`Bearer ${process.env.BACKUP_WORKER_SECRET}`,'Content-Type':'application/json',...(process.env.VERCEL_AUTOMATION_BYPASS_SECRET?{'x-vercel-protection-bypass':process.env.VERCEL_AUTOMATION_BYPASS_SECRET}:{})},body:JSON.stringify({operation:'backup-success',snapshotAt:receipt.snapshotAt,receiptDigest:digest}),redirect:'error',signal:AbortSignal.timeout(15000)});
     if(!status.ok)throw new Error();
     console.log(JSON.stringify({verified:true,artifactId:artifact.id,snapshotAt:receipt.snapshotAt,encryptedBytes:receipt.encryptedBytes}));
 }catch{console.error('Backup upload/read-back/heartbeat verification failed. No success may be assumed.');process.exitCode=1;}

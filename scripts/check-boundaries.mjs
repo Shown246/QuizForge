@@ -19,7 +19,8 @@ for (const file of files) {
         if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier) && !(ts.isImportDeclaration(node) && node.importClause?.isTypeOnly))
             imports.push(node.moduleSpecifier.text);
     }
-    const node = { client: /^['"]use client['"]/.test(text), server: imports.includes('server-only'), imports, edges: [] };
+    const first = ast.statements[0];
+    const node = { client: !!first && ts.isExpressionStatement(first) && ts.isStringLiteral(first.expression) && first.expression.text === 'use client', server: imports.includes('server-only'), imports, edges: [] };
     for (const ref of imports) {
         if (ref.startsWith('.') || ref.startsWith('@/')) {
             const base = ref.startsWith('@/') ? path.join('src', ref.slice(2)) : path.resolve(path.dirname(file), ref);

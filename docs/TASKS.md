@@ -3,7 +3,7 @@
 **Version:** 1.0  
 **Updated:** 17 November 2026  
 **Scope:** Complete MVP / v1 implementation, verification, and pilot launch readiness  
-**Current state:** M0 implementation and verification are tracked below and in [PROGRESS.md](./PROGRESS.md). M1 code, local checks and real hosted Auth email journeys pass; MAIL-05 retains its actual CI prerequisite. M2 import, authoring and library and M3 attempts, player and results are implemented and locally verified. M4 progress, deletion and retention are implemented and locally verified. M5 remains incomplete. The owner approved isolated hosted Supabase development without Docker; see [ADR 0001](./adr/0001-hosted-development.md).
+**Current state:** M0–M4 implementation and clean GitHub CI checks pass; FND-08, DB-06 and MAIL-05 now have their remote runner evidence. M5 operational foundations and a real private encrypted journal receipt are verified, while full backup/restore, measured capacity and deployed operations remain incomplete. The owner explicitly deferred live Gmail delivery testing. See [PROGRESS.md](./PROGRESS.md) and the [operations runbook](./runbooks/OPERATIONS.md). Isolated hosted Supabase development remains Docker-free per [ADR 0001](./adr/0001-hosted-development.md).
 
 Use this file to choose, execute, and track small implementation tasks. [ARCHITECTURE.md](./ARCHITECTURE.md) defines the boundaries agents must preserve; the [TDD](./QuizForge_MVP_TDD.md) defines detailed technical contracts; the [PRD](./QuizForge_MVP_PRD.md) defines product requirements. The [import schema](./docs/quizforge-import.schema.json) and [example](./docs/quizforge-import.example.json) remain the external format contract.
 
@@ -156,9 +156,9 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 ### FND-08 — Wire baseline CI and developer instructions
 
-- [ ] Complete
+- [x] Complete
 
-**Owner:** Codex · **State:** IN_PROGRESS · Implementation/local checks pass; remote CI acceptance pending. See [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Clean GitHub application and database jobs pass in [run 44090196628](https://github.com/Shown246/QuizForge/actions/runs/44090196628), commit 119e3346. Actual unit/build/role/concurrency/export/browser evidence is recorded in PROGRESS; production readiness is separate.
 
 **Kind:** CODE · **Depends on:** FND-04, FND-06
 
@@ -276,9 +276,9 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 ### DB-06 — Prove database isolation and migration reproducibility
 
-- [ ] Complete
+- [x] Complete
 
-**Owner:** Codex · **State:** IN_PROGRESS · Implementation/local checks pass; remote CI acceptance pending. See [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Real-role isolation, fresh transactional schema reconstruction, repeat migrations and generated types pass locally and on the clean GitHub database runner in [run 44090196628](https://github.com/Shown246/QuizForge/actions/runs/44090196628). The full Auth-linked restore remains OPS-06.
 
 **Kind:** VERIFY · **Depends on:** DB-03, DB-04, DB-05, FND-08
 
@@ -424,9 +424,9 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 ### MAIL-05 — Prove local Auth-to-queue delivery and failure recovery
 
-- [ ] Complete
+- [x] Complete
 
-**Owner:** Codex | **State:** IN_PROGRESS | Real hosted signup/resend/recovery and local fault suites pass. Remaining acceptance: FND-08 actual GitHub CI runner (repository/remote not configured). See [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Existing hosted Auth-to-local-capture and fault evidence now has its FND-08 clean GitHub runner prerequisite, [run 44090196628](https://github.com/Shown246/QuizForge/actions/runs/44090196628). Real Gmail delivery remains OPS-02 and is deferred by the owner.
 
 **Kind:** VERIFY · **Depends on:** MAIL-02, MAIL-04, AUTH-05, FND-08
 
@@ -982,6 +982,8 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 - [ ] Complete
 
+**Owner note (2026-11-17):** Live email testing is pending at the owner's explicit request. Gmail TLS/authentication was verified locally without sending a message; this does not prove deployed delivery or recovery.
+
 **Kind:** EXTERNAL · **Depends on:** OPS-01, MAIL-05, AUTH-03
 
 **Deliver:** Deploy the real hook/worker integration to an isolated configured environment, enable the protected scheduler, and exercise signup/resend/recovery using designated recipients. Record signature configuration, actual action mapping, timing, token behavior, and retry/SMTP acceptance versus inbox delivery.
@@ -1004,7 +1006,7 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 - [ ] Complete
 
-**Owner:** Codex · **State:** IN_PROGRESS · Private encrypted artifact workflow and receipt-verifying adapter implemented; mocked dispatch/read-back/conflict tests pass. Actual storage receipts and restore coverage proof remain external gates.
+**Owner:** Codex · **State:** IN_PROGRESS · Private encrypted artifact workflow/adapter pass contract tests and an actual synthetic dispatch/download/hash/decrypt/stable-retry proof (artifact 14331544854, 14-day expiry metadata). OPS-01/03 prerequisites, full restore coverage and production scheduling remain gates.
 
 **Kind:** EXTERNAL · **Depends on:** OPS-01, LIFE-02, OPS-03
 

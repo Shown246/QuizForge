@@ -12,14 +12,11 @@ concurrency:
 jobs:
   backup:
     # Explicit operator gate: schedules stay off until free-budget/key checks pass.
-    if: github.event.repository.private == true && github.ref == 'refs/heads/main' && vars.OPERATIONS_ENABLED == 'true'
+    if: github.event.repository.private == true && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.OPERATIONS_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       GITHUB_TOKEN: ${{ github.token }}
-      APP_ORIGIN: ${{ vars.APP_ORIGIN }}
-      BACKUP_MAX_ARCHIVE_BYTES: ${{ vars.BACKUP_MAX_ARCHIVE_BYTES }}
-      BACKUP_WORKER_SECRET: ${{ secrets.BACKUP_WORKER_SECRET }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -29,17 +26,14 @@ jobs:
       - run: npm install --global npm@11.15.0
       - run: npm ci
       - run: node scripts/operations/age.mjs
+      - name: Load explicitly allowlisted private backup settings
+        env:
+          CONFIG: ${{ secrets.BACKUP_CONFIGURATION }}
+        run: node scripts/operations/workflow-config.mjs
       - name: Validate private storage and seven-day headroom
-        env:
-          ARTIFACT_BUDGET_BYTES: ${{ vars.ARTIFACT_BUDGET_BYTES }}
-        run: node scripts/operations/capacity-gate.mjs
+        run: node --env-file=.env scripts/operations/capacity-gate.mjs
       - name: Export one consistent snapshot directly to ciphertext
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_DB_URL: ${{ secrets.BACKUP_DATABASE_URL }}
-          BACKUP_PROJECT_REF: ${{ vars.BACKUP_PROJECT_REF }}
-          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
-        run: node scripts/operations/backup.mjs encrypted/backup.age
+        run: node --env-file=.env scripts/operations/backup.mjs encrypted/backup.age
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         id: upload
         with:
@@ -51,14 +45,15 @@ jobs:
       - name: Verify stored bytes and record confirmed heartbeat
         env:
           ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
-        run: node scripts/operations/verify-upload.mjs encrypted/backup.age.receipt.json "$ARTIFACT_ID"
+        run: node --env-file=.env scripts/operations/verify-upload.mjs encrypted/backup.age.receipt.json "$ARTIFACT_ID"
       - name: Record failure without assuming a backup exists
         if: failure()
         run: |
-          node --input-type=module <<'JS'
-          const response=await fetch(new URL('/api/internal/backup-status',process.env.APP_ORIGIN),{method:'POST',headers:{Authorization:'Bearer '+process.env.BACKUP_WORKER_SECRET,'Content-Type':'application/json'},body:JSON.stringify({operation:'backup-failure'}),redirect:'error',signal:AbortSignal.timeout(15000)});
+          node --env-file-if-exists=.env --input-type=module <<'JS'
+          if(!process.env.APP_ORIGIN)process.exit(1);
+          const response=await fetch(new URL('/api/internal/backup-status',process.env.APP_ORIGIN),{method:'POST',headers:{Authorization:'Bearer '+process.env.BACKUP_WORKER_SECRET,'Content-Type':'application/json',...(process.env.VERCEL_AUTOMATION_BYPASS_SECRET?{'x-vercel-protection-bypass':process.env.VERCEL_AUTOMATION_BYPASS_SECRET}:{})},body:JSON.stringify({operation:'backup-failure'}),redirect:'error',signal:AbortSignal.timeout(15000)});
           if(!response.ok)process.exitCode=1;
           JS
       - name: Remove encrypted runner files
         if: always()
-        run: node -e "require('fs').rmSync('encrypted',{recursive:true,force:true})"
+        run: node -e "require('fs').rmSync('encrypted',{recursive:true,force:true});require('fs').rmSync('.env',{force:true})"

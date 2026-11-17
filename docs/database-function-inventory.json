@@ -344,7 +344,7 @@
     "caller": false
   },
   {
-    "name": "app_private.deletion_write_allowed()",
+    "name": "app_private.retention_slice()",
     "proconfig": [
       "search_path=\"\""
     ],
@@ -352,7 +352,7 @@
     "caller": false
   },
   {
-    "name": "app_private.retention_slice()",
+    "name": "app_private.deletion_write_allowed()",
     "proconfig": [
       "search_path=\"\""
     ],

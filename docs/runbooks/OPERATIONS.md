@@ -14,8 +14,8 @@ in TASKS. It is not proof of a production deployment or completed restore.
 | Vercel | Hobby account; dedicated `quizforge-development`, ID `prj_jlRCYZCYJDqxhE06ZuXcItBFiBl6`; Node 24.x; function region explicitly configured to `sin1`; default deployment access protection retained |
 | Local runtime | Node 24.18.0/npm 11.15.0; Next 16.4.6; no Docker, per ADR 0001 |
 | Export tools | `pg` 8.23.1; age 1.3.2, upstream release archives verified against pinned SHA-256; fflate 0.8.3 for bounded ZIP read-back |
-| Mail | Local capture previously verified; deployed Gmail and actual inbox acceptance remain OPS-02 |
-| Backup/journal | Code/workflows implemented; private stored artifacts, account-wide free headroom, key custody and full restore remain external gates |
+| Mail | Local capture and SMTP TLS/authentication verified; no real test message sent; owner deferred deployed Gmail/inbox tests |
+| Backup/journal | Real synthetic private journal artifact read-back verified; backup receipts, whole-account headroom, offline key custody and full restore remain gates |
 
 The Supabase MCP connection is project-scoped; it does not grant project creation
 or Auth dashboard configuration. Vercel access initially required team approval;
@@ -89,8 +89,9 @@ are database_bytes, transfer_bytes, artifact_bytes, runner_minutes, mail_message
 Use measured values and the actual applicable allowance; never manufacture zero
 usage. Future, infinite, stale or nonpositive allowances are rejected.
 
-The private `monitor.yml` workflow checks every 15 minutes and fails visibly on
-critical alerts. The five-minute threshold is evaluated at each check; it does
+The private `monitor.yml` workflow is an hourly external probe and fails visibly on
+all nonempty alert sets, including 70% warnings. This bounds free runner use rather
+than starting 96 private runner jobs every day. The five-minute mail threshold is evaluated at each check; it does
 not promise notification within five minutes. A separate operator must enable
 GitHub Actions failure notifications and perform a synthetic delivery test. No
 alert destination or delivered notification is claimed yet. Set application log
@@ -122,11 +123,15 @@ retention. Review these differences before publishing privacy wording.
 7. The `.age.receipt.json` companion is content-free and explicitly says
    `uploaded:false`. A local archive alone never updates the backup heartbeat.
 
-Configure GitHub repository Actions secrets (see ADR 0003), with these references:
-BACKUP_DATABASE_URL, BACKUP_WORKER_SECRET, MONITOR_WORKER_SECRET. Environment
-repository variables: APP_ORIGIN, SUPABASE_URL, BACKUP_PROJECT_REF, BACKUP_AGE_RECIPIENT,
-BACKUP_MAX_ARCHIVE_BYTES, ARTIFACT_BUDGET_BYTES. The database connection must use
-direct/session pooler port 5432 and certificate verification.
+Configure GitHub repository Actions secret BACKUP_CONFIGURATION (see ADR 0003).
+Its explicitly allowlisted dotenv fields are APP_ORIGIN, NEXT_PUBLIC_SUPABASE_URL,
+SUPABASE_DB_URL, BACKUP_PROJECT_REF, BACKUP_AGE_RECIPIENT, BACKUP_MAX_ARCHIVE_BYTES,
+ARTIFACT_BUDGET_BYTES, BACKUP_WORKER_SECRET, MONITOR_WORKER_SECRET and
+VERCEL_AUTOMATION_BYPASS_SECRET. No private age identity or SMTP credential is
+accepted. The database uses direct/session pooler port 5432 and verified TLS.
+The temporary runner .env is created after dependency installation and erased in
+an always-run cleanup. The monitor extracts only its three required fields.
+Protected Vercel automation uses headers; no credential appears in URL queries.
 
 `backup.yml` runs manually or at 22:17 UTC (04:17 Dhaka). It uploads only encrypted
 files to a seven-day private artifact, downloads and hashes the stored ZIP,
@@ -135,6 +140,7 @@ Failures produce a failed workflow and failure heartbeat where the app is
 reachable. Never treat dispatch, a skipped job or an upload acknowledgement alone
 as success. GitHub schedules can be delayed/dropped.
 
+Manual dispatch is allowed for a bounded proof while schedules remain disabled.
 Enable OPERATIONS_ENABLED=true only after manual encrypted export, trusted receipt
 retrieval, seven-day-plus-journal storage measurement, remaining account compute,
 zero-spend policy, operator notification and key recovery checks pass. The capacity
@@ -161,9 +167,16 @@ missing keys, public/fork storage, incomplete listings and ambiguous responses
 block progress. The runtime download never forwards GitHub credentials to the
 signed artifact-storage URL. Provider artifact retention performs expiry.
 
-Real dispatch/read-back, retry deduplication, scheduled progress and restoration
-coverage still require external proof. GitHub storage/read-back mocks are contract
-tests. A list of currently visible artifacts does not by itself prove no newer
+The opt-in synthetic `npm run test:journal-live` verified real dispatch/read-back,
+encryption, exact intent, 14-day expiry metadata and stable retries for artifact
+14331544854 on 2026-11-17. It changed no account or quiz. The private local handoff
+file supplies a repository-scoped fine-grained Actions read/write token; runtime
+keys are held separately from outbox keys. No token is pasted in chat or source.
+Scheduled lifecycle progress and complete restoration coverage remain gates.
+The workflow reads encrypted inputs from its ephemeral event file, avoiding an
+environment-variable dump of the payload in logs. Review the repository's
+Actions log/artifact retention (at least 14 days for the journal) and document
+provider event-metadata retention separately. A list of visible artifacts alone does not prove no newer
 deletion record is missing; restoration needs an independently audited coverage
 inventory/cutoff before opening access. Do not invent such a receipt.
 
@@ -182,7 +195,9 @@ Required operator sequence:
    Keep public signup disabled and target credentials unrouted. Set
    MAINTENANCE_MODE=1, deploy that configuration, and disable outgoing mail and
    mutation schedules. The app proxy returns private 503 before session work for
-   pages, Auth routes and internal workers. App maintenance does not disable direct
+   pages, Auth routes and content-mutation workers. Separately authenticated status
+   and backup-metadata routes remain available; they reveal no learner content.
+   App maintenance does not disable direct
    Supabase Auth/API access; provider isolation is also required.
 2. Retrieve a trusted artifact/receipt, verify hash and decrypt. Review source
    Postgres/tool/Auth signatures and archived migrations. Create the application

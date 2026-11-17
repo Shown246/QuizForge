@@ -22,5 +22,15 @@ secret configuration or notification delivery. Rollback may remove the new
 workflows; never restore the unsupported environment requirement as a free-plan
 assumption. No application data/schema migration is needed for this refinement.
 
+The external GitHub monitor runs hourly rather than creating 96 private runner
+jobs per day. It evaluates the unchanged five-minute mail/26-hour backup and
+capacity thresholds; notification within five minutes is not claimed. Actual
+account-wide included compute is now a credit amount, shared with other eligible
+products. If a provider reports credits instead of minutes, express both used and
+allowance in the same documented Linux-equivalent units before recording the
+runner_minutes observation; their ratio is unchanged. Do not assume an old fixed
+minute allowance. The owner confirms no saved GitHub payment method, so excess
+usage is blocked rather than billed; current free headroom still needs measurement.
+
 Source checked 2026-11-17:
 [GitHub environment availability](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).

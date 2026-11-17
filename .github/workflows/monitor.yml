@@ -2,25 +2,39 @@ name: Operational heartbeat
 on:
   workflow_dispatch:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '7 * * * *' # bounded hourly external probe; free runner headroom
 permissions:
   contents: read
 jobs:
   status:
-    if: github.event.repository.private == true && github.ref == 'refs/heads/main' && vars.OPERATIONS_ENABLED == 'true'
+    if: github.event.repository.private == true && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.OPERATIONS_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24.18.0
-      - name: Check restricted live status and fail visibly on alerts
+      - name: Load only monitor configuration
         env:
-          APP_ORIGIN: ${{ vars.APP_ORIGIN }}
-          MONITOR_WORKER_SECRET: ${{ secrets.MONITOR_WORKER_SECRET }}
+          CONFIG: ${{ secrets.BACKUP_CONFIGURATION }}
         run: |
           node --input-type=module <<'JS'
-          const r=await fetch(new URL('/api/internal/jobs/monitor',process.env.APP_ORIGIN),{method:'POST',headers:{Authorization:'Bearer '+process.env.MONITOR_WORKER_SECRET},redirect:'error',signal:AbortSignal.timeout(15000)});
-          if(r.headers.get('content-type')?.includes('application/json')){const body=await r.json();console.log(JSON.stringify({alerts:body.data?.alerts??[{code:'MONITOR_UNAVAILABLE',severity:'critical'}]}));}
+          import {writeFile} from 'node:fs/promises';
+          const allowed=new Set(['APP_ORIGIN','MONITOR_WORKER_SECRET','VERCEL_AUTOMATION_BYPASS_SECRET']);
+          const lines=(process.env.CONFIG??'').split(/\r?\n/).filter(line=>allowed.has(line.split('=',1)[0]));
+          if(lines.length!==3)throw new Error('Monitor configuration missing.');
+          await writeFile('.env',lines.join('\n'),{mode:0o600,flag:'wx'});
+          JS
+      - name: Check restricted live status and fail visibly on alerts
+        run: |
+          node --env-file=.env --input-type=module <<'JS'
+          const r=await fetch(new URL('/api/internal/jobs/monitor',process.env.APP_ORIGIN),{method:'POST',headers:{Authorization:'Bearer '+process.env.MONITOR_WORKER_SECRET,'x-vercel-protection-bypass':process.env.VERCEL_AUTOMATION_BYPASS_SECRET},redirect:'error',signal:AbortSignal.timeout(15000)});
+          if(!r.headers.get('content-type')?.includes('application/json'))throw new Error('Monitor returned an invalid response.');
+          const body=await r.json();const alerts=body.data?.alerts??[{code:'MONITOR_UNAVAILABLE',severity:'critical'}];console.log(JSON.stringify({alerts}));
+          if(alerts.length)process.exitCode=1;
           if(!r.ok)process.exitCode=1;
           JS
+      - name: Remove private monitor configuration
+        if: always()
+        run: node -e "require('fs').rmSync('.env',{force:true})"

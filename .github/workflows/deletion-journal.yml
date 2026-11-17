@@ -23,15 +23,14 @@ jobs:
       - name: Validate encrypted envelope and existing retention
         id: record
         env:
-          REQUEST_ID: ${{ inputs.request_id }}
-          ENCRYPTED_PAYLOAD: ${{ inputs.encrypted_payload }}
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
         shell: bash
         run: |
           node --input-type=module <<'JS'
-          import {writeFile,appendFile,mkdir} from 'node:fs/promises';
-          const id=process.env.REQUEST_ID,payload=process.env.ENCRYPTED_PAYLOAD;
+          import {readFile,writeFile,appendFile,mkdir} from 'node:fs/promises';
+          const event=JSON.parse(await readFile(process.env.GITHUB_EVENT_PATH,'utf8'));
+          const id=event.inputs?.request_id,payload=event.inputs?.encrypted_payload;
           if(!/^[0-9a-f-]{36}$/.test(id??'') || !payload || payload.length>16384)throw new Error('Invalid encrypted journal input.');
           const e=JSON.parse(payload);
           if(e.version!==1 || !/^[\w-]{1,64}$/.test(e.keyId) || !/^[0-9a-f]{24}$/.test(e.nonce) || !/^[0-9a-f]{32}$/.test(e.tag) || !/^[0-9a-f]{2,12000}$/.test(e.ciphertext) || Object.keys(e).sort().join(',')!=='ciphertext,keyId,nonce,tag,version')throw new Error('Invalid encrypted envelope.');
