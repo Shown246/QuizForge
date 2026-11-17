@@ -11,7 +11,9 @@ public source/storage is authorized.
 Use repository Actions secrets/variables. Database credentials are available only
 to trusted main-branch push/manual jobs, never pull-request jobs. Backup, journal
 and monitor workflows also require a private repository and main ref; backup and
-monitor additionally require an explicit OPERATIONS_ENABLED repository variable.
+monitor additionally require their separate BACKUPS_ENABLED and MONITORING_ENABLED
+repository variables. They are independently gated so enabling a proven backup
+does not start alerts for intentionally deferred mail/worker setup.
 The application PR job uses placeholders only. Repository write access is trusted;
 review workflow changes before merging. This is not equivalent to protected
 deployment-environment approvals, and no such protection is claimed on Free.

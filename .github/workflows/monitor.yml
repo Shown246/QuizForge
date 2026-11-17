@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   status:
-    if: github.event.repository.private == true && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.OPERATIONS_ENABLED == 'true')
+    if: github.event.repository.private == true && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.MONITORING_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

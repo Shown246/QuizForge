@@ -142,13 +142,35 @@ reachable. Never treat dispatch, a skipped job or an upload acknowledgement alon
 as success. GitHub schedules can be delayed/dropped.
 
 Manual dispatch is allowed for a bounded proof while schedules remain disabled.
-Enable OPERATIONS_ENABLED=true only after manual encrypted export, trusted receipt
+Enable BACKUPS_ENABLED=true only after manual encrypted export, trusted receipt
 retrieval, seven-day-plus-journal storage measurement, remaining account compute,
 zero-spend policy, operator notification and key recovery checks pass. The capacity
 gate conservatively reserves eight maximum-size snapshots plus current artifacts
 under 85% of the allocated share. It cannot inspect other repositories' billing;
 the allocated share must already subtract their usage. Record real manual AND
 scheduled receipts before marking OPS-05 complete.
+
+The monitor has its own MONITORING_ENABLED gate; keep it disabled while its
+notification destination or intentionally deferred mail/worker setup is unresolved.
+No legacy combined flag enables both schedules. The actual manual monitor
+[run 44104921894](https://github.com/Shown246/QuizForge/actions/runs/44104921894)
+completed its 14-second job, authenticated to the protected Vercel route, printed
+only safe stale-worker/unknown-capacity alert codes and failed its alert step as
+intended. Private configuration cleanup succeeded. The owner confirmed receipt of
+the GitHub email/notification. A failed job alone is not treated as delivery proof.
+
+On 17 November the owner read account-wide GitHub billing: compute **$0.28 used /
+$12 included**, Actions storage **0 GB displayed / 0.5 GB included**. The storage
+display is rounded, not a measured zero. This repository separately gates current
+artifact bytes plus eight 5 MiB maximum snapshots below 85% of its 100,000,000-byte
+allocation. The measured manual monitor uses one rounded Linux billing minute;
+744 hourly probes in a 31-day month would consume about $4.464 of included credit
+at the checked $0.006/minute rate, before retries, backups, journal and CI. This is
+a measured-runtime estimate, not a reservation or guarantee. Keep headroom, review
+account usage daily while piloting and retain the owner's no-payment-method
+zero-spend control. Never record the rounded dashboard storage display as an exact
+zero in capacity observations. Current run/job/artifact evidence and account usage
+must be refreshed before enabling or expanding any schedule.
 
 ## Independent deletion journal
 

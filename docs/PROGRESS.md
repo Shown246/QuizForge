@@ -46,6 +46,17 @@ scheduled execution/free-account headroom and remaining launch gates are still
 unverified; M5 is not complete. The following original implementation notes are
 superseded where this update supplies later live evidence.
 
+The owner subsequently confirmed an independent age-key copy and account-wide
+GitHub billing ($0.28/$12 included compute; storage displayed 0/0.5 GB, rounded).
+The real protected monitor [run 44104921894](https://github.com/Shown246/QuizForge/actions/runs/44104921894)
+correctly fails on known stale-worker/unknown-capacity readiness alerts; setup,
+machine authentication and private cleanup pass. Its job took 14 seconds; the
+latest real backup job took 58 seconds. The owner confirms the GitHub failure
+email/notification arrived. These measurements support the initial bounded Free
+schedule allocation; account-wide usage still needs ongoing review. Backup and
+monitor now have separate enable variables so owner-deferred email setup does
+not cause hourly readiness notifications when daily backups are enabled.
+
 - Migration `20261117122013_operational_readiness.sql` passed a rolled-back
   migration/service-role snapshot check, then applied to the isolated hosted
   database. Types regenerated: 17 private tables. Two new forced-RLS tables hold

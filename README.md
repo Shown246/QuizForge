@@ -215,8 +215,8 @@ backups/worker heartbeats or capacity observations are missing. The optional
 MAINTENANCE_MODE=1 gate returns private 503 before app/Auth/worker routes; provider
 signup, direct database access and schedules must also be isolated during restore.
 
-The private backup/monitor schedules require OPERATIONS_ENABLED=true and trusted
-main, in addition to verified keys/secrets/free-budget headroom. Do not enable them
+The private schedules independently require BACKUPS_ENABLED=true or
+MONITORING_ENABLED=true and trusted main, in addition to verified keys/secrets/free-budget headroom. Do not enable them
 as proof of a completed operational setup. Actual Gmail delivery, global independent
 replay coverage, scheduled execution, free-account headroom, delivered alerts and
 representative load remain pending. Real manual private backup/journal receipts

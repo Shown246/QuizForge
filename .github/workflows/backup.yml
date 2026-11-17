@@ -12,7 +12,7 @@ concurrency:
 jobs:
   backup:
     # Explicit operator gate: schedules stay off until free-budget/key checks pass.
-    if: github.event.repository.private == true && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.OPERATIONS_ENABLED == 'true')
+    if: github.event.repository.private == true && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.BACKUPS_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

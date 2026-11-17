@@ -1018,7 +1018,7 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 - [ ] Complete
 
-**Owner:** Codex · **State:** IN_PROGRESS · Actual manual private backup runs 44098558421 and 44101609406 pass upload/download/hash/retention/heartbeat and local decryption. Owner confirms an independent decryption-key copy. Gated 04:17 Dhaka schedule stays disabled pending measured account-wide free headroom and scheduled-run evidence.
+**Owner:** Codex · **State:** IN_PROGRESS · Actual manual private backup runs 44098558421 and 44101609406 pass upload/download/hash/retention/heartbeat and local decryption. Owner confirms an independent key copy, GitHub $0.28/$12 included compute and rounded 0/0.5 GB storage. Measured backup/monitor jobs take 58/14 seconds; failure notification arrived. Independent BACKUPS_ENABLED gate is prepared; actual scheduled-run evidence remains required.
 
 **Kind:** EXTERNAL · **Depends on:** OPS-01, OPS-03
 
@@ -1042,7 +1042,7 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 - [ ] Complete
 
-**Owner:** Codex · **State:** IN_PROGRESS · Service-only aggregate status, redacted outcomes, thresholds, maintenance mode and restricted monitor route implemented and tested. Live status correctly flags unconfigured operations; provider prerequisites and delivered alerts remain unverified.
+**Owner:** Codex · **State:** IN_PROGRESS · Service-only aggregate status, redacted outcomes, thresholds, maintenance mode and restricted monitor route implemented and tested. Real private monitor run 44104921894 correctly fails on safe readiness codes, and the owner confirms receipt of its notification. MONITORING_ENABLED stays off while intentionally deferred mail/worker setup and other provider/prerequisite gates remain.
 
 **Kind:** CODE · **Depends on:** OPS-02, OPS-05, LIFE-06, PROG-02
 
