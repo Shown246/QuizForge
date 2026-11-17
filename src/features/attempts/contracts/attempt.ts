@@ -1,0 +1,11 @@
+export type Mode = 'practice' | 'exam';
+export type SafeQuestion = { id: string; position: number; text: string; options: string[] };
+export type CheckedFeedback = { questionId: string; selectedOptionIndex: number; isCorrect: boolean; correctAnswerIndex: number; explanation?: string; checkedAt: string };
+export type InProgressAttempt = { id: string; quizId: string; versionId: string; versionNumber: number; title: string; mode: Mode; status: 'in_progress'; startedAt: string; expiresAt: string; questions: SafeQuestion[] };
+export type CompletedAttempt = { id: string; quizId: string; versionId: string; versionNumber: number; title: string; mode: Mode; status: 'completed'; startedAt: string; expiresAt: string; completedAt: string; correctCount: number; incorrectCount: number; unansweredCount: number; totalCount: number; scoringVersion: number };
+export type AttemptRead = { data: InProgressAttempt; checked?: CheckedFeedback[] } | { data: CompletedAttempt };
+export type Review = CompletedAttempt & { versionNumber: number; questions: (SafeQuestion & { correctAnswerIndex: number; explanation?: string; selectedOptionIndex: number | null; isCorrect: boolean })[] };
+export type Answer = { questionId: string; selectedOptionIndex: number | null };
+export type Submission = { answers: Answer[]; confirmUnanswered: boolean };
+export type HistoryCursor = { completedAt: string; id: string };
+export type HistoryPage = { data: CompletedAttempt[]; pageInfo: { nextCursor: HistoryCursor | null } };

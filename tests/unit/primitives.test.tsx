@@ -1,0 +1,4 @@
+import {it,expect} from 'vitest';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {TextField,RadioGroup,Status} from '../../src/components/forms';
+it('connects form labels/errors and groups choices with a legend',()=>{const field=renderToStaticMarkup(<TextField label="Collection name" error="Enter a name"/>);const id=/id="([^"]+)"/.exec(field)?.[1];expect(id).toBeTruthy();expect(field).toContain(`for="${id}"`);expect(field).toContain(`aria-describedby="${id}-error"`);expect(field).toContain('aria-invalid="true"');expect(field).toContain('role="alert"');const group=renderToStaticMarkup(<RadioGroup legend="Answer" name="answer" options={['A','B']} value={0} onChange={()=>{}}/>);expect(group).toContain('<fieldset>');expect(group).toContain('<legend>Answer</legend>');expect(group.match(/type="radio"/g)).toHaveLength(2);expect(renderToStaticMarkup(<Status>Saved</Status>)).toContain('role="status"')});

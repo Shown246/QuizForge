@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "title": "JavaScript Foundations",
+  "topic": "JavaScript",
+  "difficulty": "easy",
+  "questions": [
+    {
+      "text": "Which declaration prevents reassignment of its binding?",
+      "options": ["let", "const", "var", "All three"],
+      "correctAnswerIndex": 1,
+      "explanation": "`const` prevents reassignment of the binding. An object referenced by a `const` binding can still be mutated."
+    },
+    {
+      "text": "What does this expression evaluate to?\n\n```javascript\n2 + 3\n```",
+      "options": ["5", "23"],
+      "correctAnswerIndex": 0,
+      "explanation": "Both operands are numbers, so the `+` operator performs numeric addition."
+    }
+  ]
+}

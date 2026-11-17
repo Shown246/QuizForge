@@ -1,0 +1,394 @@
+[
+  {
+    "name": "quizforge_quizzes(jsonb)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": true
+  },
+  {
+    "name": "app_private.quiz_create_unavailable(uuid)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.immutable_version()",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.digest(text,jsonb)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.sync_auth_profile()",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "quizforge_account()",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": true
+  },
+  {
+    "name": "app_private.active_account_gate()",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.lock_account_deletion(uuid)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.canonical(jsonb)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.throttle(text)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.replay(text,uuid,uuid,text)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.content_payload(jsonb)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.trim_unicode(text)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.lock_resources(uuid[],uuid,uuid)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.guard_attempt()",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.assert_current_version()",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.valid_questions(jsonb,boolean)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.caller_id()",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.completed_answers_present()",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.attempt_summary(app_private.attempts)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.attempt_key_unavailable(uuid)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.checked_feedback(app_private.attempt_answers,jsonb)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "quizforge_attempts(jsonb)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": true
+  },
+  {
+    "name": "app_private.repair_own_profile()",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "quizforge_collections(jsonb)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": true
+  },
+  {
+    "name": "app_private.collection_membership(uuid,uuid)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "quizforge_mail(jsonb)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.email_eligibility(uuid,text,text,timestamp with time zone)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "quizforge_mail_claim()",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.collections_transaction(jsonb)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "quizforge_collection_quizzes(jsonb)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": true
+  },
+  {
+    "name": "quizforge_progress(jsonb)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": true
+  },
+  {
+    "name": "app_private.guard_answer()",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.deletion_status(app_private.maintenance_jobs)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.quiz_deletion(jsonb)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "quizforge_deletions(jsonb)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": true
+  },
+  {
+    "name": "quizforge_account_delete(jsonb)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "quizforge_maintenance(jsonb)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.purge_quiz(uuid,uuid)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.quiz_key_unavailable(uuid)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.auth_absent(uuid)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.session_ended(uuid)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "quizforge_measurement(jsonb)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.deletion_write_allowed()",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.retention_slice()",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "app_private.account_gate()",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "quizforge_mail_heartbeat(jsonb)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  },
+  {
+    "name": "quizforge_mark_recovery()",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": true
+  },
+  {
+    "name": "quizforge_operations(jsonb)",
+    "proconfig": [
+      "search_path=\"\""
+    ],
+    "anon": false,
+    "caller": false
+  }
+]

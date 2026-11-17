@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function Page() { return <><h1>Account deletion requested</h1><p>Your workspace is unavailable and you have been signed out. Live-data and identity removal run as a retryable background operation, with a target of 24 hours.</p><p>Earlier encrypted backups can contain data until their seven-day expiry. Minimal deletion tombstones remain for 14 days to prevent restoration of deleted data. Provider logs follow each providerâ€™s retention.</p><Link href="/">Return home</Link></>; }

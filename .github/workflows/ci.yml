@@ -1,0 +1,61 @@
+name: Application checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://abcdefghijklmnopqrst.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+      APP_ORIGIN: http://localhost:3000
+      SUPABASE_ADMIN_KEY: ci-operational-placeholder
+      SUPABASE_DB_URL: postgresql://ci-database-placeholder
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24.18.0
+          cache: npm
+      - run: npm install --global npm@11.15.0
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run check:boundaries
+      - run: npm test
+      - run: npm run check:server-only
+      - run: npm run build
+      - run: npm run check:browser-secrets
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+  database:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: quizforge-development-database
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24.18.0
+          cache: npm
+      - run: npm install --global npm@11.15.0
+      - run: npm ci
+      - name: Write isolated development configuration
+        env:
+          CONFIG: ${{ secrets.SUPABASE_DEVELOPMENT_ENV }}
+        run: node -e "require('fs').writeFileSync('.env',process.env.CONFIG,{mode:0o600})"
+      - run: npm run db:migrate
+      - run: npm run test:db
+      - run: npm run test:integration
+      - run: npm run ops:tools
+      - run: npm run test:backup
+      - run: npm run db:migrate
+      - run: npm run db:types
+      - run: git diff --exit-code -- src/lib/db/database.types.ts
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:identity-browser
