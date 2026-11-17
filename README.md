@@ -207,14 +207,17 @@ npm run backup:inspect -- E:/PRIVATE/backup.age
 ```
 
 Export/inspection require the explicit settings documented in `.env.example` and
-the runbook. The inspector is read-only. Local encryption/manifest tests are not a
-clean-target Auth restore drill. `ops:status` intentionally exits nonzero while
+the runbook. The inspector is read-only. A real controlled clean-target Auth and
+application restore now passes, including newer quiz/account deletions and desktop/mobile
+checks; see the [drill evidence](docs/runbooks/RESTORE_DRILL_2026-11-17.md) for its
+single-use commands and boundaries. `ops:status` intentionally exits nonzero while
 backups/worker heartbeats or capacity observations are missing. The optional
 MAINTENANCE_MODE=1 gate returns private 503 before app/Auth/worker routes; provider
 signup, direct database access and schedules must also be isolated during restore.
 
 The private backup/monitor schedules require OPERATIONS_ENABLED=true and trusted
 main, in addition to verified keys/secrets/free-budget headroom. Do not enable them
-as proof of a completed operational setup. Actual Gmail delivery, real stored
-backup/journal receipts, independent replay coverage, delivered alerts, load and
-full application restoration remain explicitly pending until their evidence exists.
+as proof of a completed operational setup. Actual Gmail delivery, global independent
+replay coverage, scheduled execution, free-account headroom, delivered alerts and
+representative load remain pending. Real manual private backup/journal receipts
+and the controlled application restore have evidence; M5 remains incomplete.

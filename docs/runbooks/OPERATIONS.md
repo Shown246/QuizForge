@@ -3,19 +3,20 @@
 Owner: project owner; implementation support: Codex. Updated 2026-11-17.
 Scope: OPS-01–08, TDD §§10–13/16.2, ARCHITECTURE §§12–14. This runbook
 distinguishes implementation from provider evidence; unchecked launch gates remain
-in TASKS. It is not proof of a production deployment or completed restore.
+in TASKS. It records a controlled restore, not a production launch.
 
 ## Verified environment inventory
 
 | Resource | Observed state |
 | --- | --- |
 | Supabase | Isolated development project `sbbkhwkbhnylhnpsriru`; PostgreSQL 17.12; 39 applied migrations, 17 forced-RLS application tables |
+| Restore target | Separate empty Free project `rfryfvfotojnjhtxriep`, PostgreSQL 17.12; controlled archived-schema/Auth/application restore and desktop/mobile checks pass; no routed traffic |
 | Source | Private `Shown246/QuizForge`; owner confirmed creation; GitHub API read/write verified |
 | Vercel | Hobby account; dedicated `quizforge-development`, ID `prj_jlRCYZCYJDqxhE06ZuXcItBFiBl6`; Node 24.x; function region explicitly configured to `sin1`; default deployment access protection retained |
 | Local runtime | Node 24.18.0/npm 11.15.0; Next 16.4.6; no Docker, per ADR 0001 |
 | Export tools | `pg` 8.23.1; age 1.3.2, upstream release archives verified against pinned SHA-256; fflate 0.8.3 for bounded ZIP read-back |
 | Mail | Local capture and SMTP TLS/authentication verified; no real test message sent; owner deferred deployed Gmail/inbox tests |
-| Backup/journal | Real synthetic private journal artifact read-back verified; backup receipts, whole-account headroom, offline key custody and full restore remain gates |
+| Backup/journal | Real private journal artifacts and two manual encrypted backup receipts verified; controlled deletion-aware restore passes; owner confirms an independent private-key copy; global journal coverage, whole-account headroom and scheduled execution remain gates |
 
 The Supabase MCP connection is project-scoped; it does not grant project creation
 or Auth dashboard configuration. Vercel access initially required team approval;
@@ -187,7 +188,11 @@ inspection-only. It requires BACKUP_AGE_IDENTITY and BACKUP_EXPECTED_SHA256 from
 trusted authenticated upload receipt; it checks encryption, manifest, ordered row
 counts/hashes, schema format and Auth-token exclusion. It never writes a database.
 `restoreRows` is the transactional clean-target loader for the controlled drill;
-it is not an unattended restore command or a proven full application restoration.
+it is not an unattended recovery command. The [17 November controlled drill](RESTORE_DRILL_2026-11-17.md)
+restored original Auth/application data into a genuinely empty separate project,
+replayed two newer independently verified tombstones and passed real desktop/mobile
+application checks. This completes the export/restore foundation, while global
+independent journal coverage and other OPS-06 operating gates remain open.
 
 Required operator sequence:
 
@@ -213,7 +218,10 @@ Required operator sequence:
    trusted initial profile projections, then restore application rows. Disable only
    application USER triggers inside this transaction, preserve FK checking, and
    re-enable all triggers before validating/committing. Recheck the entire second
-   stream against the verified manifest to detect changed/incomplete input.
+   stream against the verified manifest to detect changed/incomplete input. Drain
+   deferred constraint events with `SET CONSTRAINTS ALL IMMEDIATE` before the
+   `ALTER TABLE ... ENABLE TRIGGER USER` operations; PostgreSQL otherwise rejects
+   the ALTER while FK events are pending. No FK enforcement is disabled.
 5. Replay verified account/quiz tombstones before commit. They immediately mark
    restored content deleting and queue durable journal-gated purge work. Recover
    old leased jobs as pending; do not replay email or restore sessions. Reset
@@ -230,8 +238,12 @@ Required operator sequence:
 
 Record snapshot cutoff, replay cutoff, elapsed time, dataset/backup sizes, exact
 Postgres/Auth schema/tool versions, samples, failures and operator. Repeat monthly.
-No clean-target Auth-linked drill, 100-account load measurement or recovery-time
-claim is established by the current synthetic export test.
+The controlled drill records exact cutoff, receipts and measured stage duration;
+it proves the tested Auth/application behavior, not global journal completeness,
+100-account capacity or a production recovery-time commitment. Its fresh Auth
+recovery used a generated token without sending mail; deployed Gmail remains
+owner-deferred. Repeat the complete isolated drill monthly during the pilot, using
+a freshly created target rather than resetting or overwriting a populated project.
 
 ## Failures, releases and rotation
 

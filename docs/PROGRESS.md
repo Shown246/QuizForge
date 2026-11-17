@@ -11,6 +11,41 @@ CI are verified at commit `119e3346b084e469aba3599fc6c534cefe71292c`; Git tree
 `ff42a1da4b5bb8fabee642d6a4ed8c27fdf86e6d` matches local source bytes exactly.
 Earlier sections are historical.
 
+Latest verified published baseline: `585f31ea6d2118e4747ac23166817cc1655a2cc6`,
+Git tree `9b70f32ffcfdd3609ff018de8fbd55c4fccd268a`; both jobs in
+[run 44097563186](https://github.com/Shown246/QuizForge/actions/runs/44097563186)
+pass. The compatible protected development deployment is
+`dpl_F5ZuFc86D8oojaE833RdVzEaaGTh`. Live preflight verified maintenance 503,
+unauthenticated operator 401 and real authenticated aggregate status.
+
+**Restore update:** OPS-03 is complete. Actual manual encrypted backup runs
+[44098558421](https://github.com/Shown246/QuizForge/actions/runs/44098558421) and
+[44101609406](https://github.com/Shown246/QuizForge/actions/runs/44101609406)
+pass private storage/read-back/retention/heartbeat checks and local decryption.
+The representative second archive (63,848 bytes, snapshot 14:18:46.470 UTC) restored
+39 exact migrations and original Auth/application records into separate empty Free
+project `rfryfvfotojnjhtxriep`, PostgreSQL 17.12. Three deliberate owners, five
+versions and five completed attempts cover pinned review, exact scores/progress,
+fresh sign-in/Auth recovery, owner isolation, old-session rejection and two newer
+independent account/quiz deletions. Both real target purges complete. The successful
+restore/Auth stage took 35.681 seconds, excluding setup/failed attempt/browser work;
+this is not a production RTO. Desktop Chrome and Pixel 7 tests both pass against an
+independent target production build; its 27 browser assets contain no operational
+credentials. The loopback-only server is stopped afterward.
+
+The drill caught PostgreSQL 55006 (pending deferred FK events before trigger ALTER).
+The schema/data transaction rolled back without leaving a partial target. The
+loader now checks/drains deferred constraints before re-enabling application
+triggers. The corrected full real drill and encrypted-export regression pass
+(latest separate fixture archive 58,386 bytes). Lint/typecheck pass. Publication
+and browser scans now also cover private restore keys/passwords/fixture tokens;
+ignored isolated builds are excluded from lint. No applied migration changed.
+See [exact drill evidence](runbooks/RESTORE_DRILL_2026-11-17.md) for receipts,
+single-use commands and limits. Global journal completeness, delivered Gmail,
+scheduled execution/free-account headroom and remaining launch gates are still
+unverified; M5 is not complete. The following original implementation notes are
+superseded where this update supplies later live evidence.
+
 - Migration `20261117122013_operational_readiness.sql` passed a rolled-back
   migration/service-role snapshot check, then applied to the isolated hosted
   database. Types regenerated: 17 private tables. Two new forced-RLS tables hold
@@ -81,7 +116,9 @@ Earlier sections are historical.
   quotas is blocked. Whole-account storage/compute headroom is still unmeasured.
 - A persistent age identity is generated outside the repository under the owner's
   private user profile; only its public recipient is in local setup configuration.
-  It was not uploaded. Independent/offline key custody is not yet verified.
+  It was not uploaded. The owner subsequently confirmed an independent copy; the
+  local identity worked in the real restore. Recovery from the independent copy
+  has not been separately tested.
 - [Runbook](runbooks/OPERATIONS.md), ADR 0002/0003, README, architecture, environment
   example and TASKS record the exact recovery/rotation/retention behavior and gates.
   Provider advisories identify the intentional restricted learner-RPC SECURITY
@@ -89,9 +126,9 @@ Earlier sections are historical.
   protection advisory remains a deployment review item without a paid upgrade.
 
 Still required: designated-recipient deployed Gmail (owner-deferred); production
-origins/bot controls; real stored backup receipts and scheduled execution; account-wide
-storage and runner measurements; key custody/recovery; delivered alerts; complete
-deletion-aware clean-target restore with sign-in/recovery/isolation; measured
+origins/bot controls; scheduled backup execution; account-wide
+storage and runner measurements; independent-copy recovery; delivered alerts; complete
+global deletion-journal recovery coverage and the remaining OPS-06 prerequisites; measured
 100-account/10-concurrent/15-minute capacity, accessibility and operator walkthrough.
 No M5 task is checked complete merely because its code or runbook exists.
 

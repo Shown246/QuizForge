@@ -3,7 +3,7 @@
 **Version:** 1.0  
 **Updated:** 17 November 2026  
 **Scope:** Complete MVP / v1 implementation, verification, and pilot launch readiness  
-**Current state:** M0–M4 implementation and clean GitHub CI checks pass; FND-08, DB-06 and MAIL-05 now have their remote runner evidence. M5 operational foundations and a real private encrypted journal receipt are verified, while full backup/restore, measured capacity and deployed operations remain incomplete. The owner explicitly deferred live Gmail delivery testing. See [PROGRESS.md](./PROGRESS.md) and the [operations runbook](./runbooks/OPERATIONS.md). Isolated hosted Supabase development remains Docker-free per [ADR 0001](./adr/0001-hosted-development.md).
+**Current state:** M0–M4 and clean GitHub CI pass. M5 now has real private backup/journal receipts and a controlled clean-target Auth/application restore with desktop/mobile evidence; OPS-03 is complete. Global journal recovery coverage, scheduled operations, measured free capacity and remaining external launch gates are incomplete. The owner explicitly deferred live Gmail delivery testing. See [PROGRESS.md](./PROGRESS.md), the [restore evidence](./runbooks/RESTORE_DRILL_2026-11-17.md) and the [operations runbook](./runbooks/OPERATIONS.md). Hosted development remains Docker-free per [ADR 0001](./adr/0001-hosted-development.md).
 
 Use this file to choose, execute, and track small implementation tasks. [ARCHITECTURE.md](./ARCHITECTURE.md) defines the boundaries agents must preserve; the [TDD](./QuizForge_MVP_TDD.md) defines detailed technical contracts; the [PRD](./QuizForge_MVP_PRD.md) defines product requirements. The [import schema](./docs/quizforge-import.schema.json) and [example](./docs/quizforge-import.example.json) remain the external format contract.
 
@@ -992,9 +992,9 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 ### OPS-03 — Build and prove the encrypted export/restore foundation
 
-- [ ] Complete
+- [x] Complete
 
-**Owner:** Codex · **State:** IN_PROGRESS · Docker-free snapshot/encryption/restore tooling in implementation. Real clean-target Auth/restore and CI evidence remain required; see ADR 0002.
+**Owner:** Codex · **Evidence:** Real private backup run 44101609406 restored into empty isolated PostgreSQL 17.12 target `rfryfvfotojnjhtxriep` using 39 archived migrations. Original Auth IDs/linkage, roles/RLS/triggers, pinned history/scores, fresh sign-in/Auth recovery and two-owner isolation pass; both newer independently verified deletions replayed and purged. Desktop/mobile application checks pass. [Exact evidence and limits](./runbooks/RESTORE_DRILL_2026-11-17.md); full production recovery remains OPS-06.
 
 **Kind:** CODE · **Depends on:** DB-06, FND-05
 
@@ -1018,7 +1018,7 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 - [ ] Complete
 
-**Owner:** Codex · **State:** IN_PROGRESS · Gated 04:17 Dhaka workflow implements private upload/download/hash/retention confirmation and success heartbeat. Schedules remain disabled pending secrets, keys, measured free headroom and real manual/scheduled receipts.
+**Owner:** Codex · **State:** IN_PROGRESS · Actual manual private backup runs 44098558421 and 44101609406 pass upload/download/hash/retention/heartbeat and local decryption. Owner confirms an independent decryption-key copy. Gated 04:17 Dhaka schedule stays disabled pending measured account-wide free headroom and scheduled-run evidence.
 
 **Kind:** EXTERNAL · **Depends on:** OPS-01, OPS-03
 
@@ -1029,6 +1029,8 @@ Local Supabase, synthetic data, and email capture support development while exte
 ### OPS-06 — Perform a full application and deletion-aware restore drill
 
 - [ ] Complete
+
+**Owner:** Codex · **State:** IN_PROGRESS · Controlled three-owner clean-target restore, two newer independent deletions, original Auth IDs, fresh sign-in/Auth recovery, historical review/progress and desktop/mobile checks pass. [Evidence](./runbooks/RESTORE_DRILL_2026-11-17.md). Global independent journal completeness, delivered recovery (owner-deferred), configuration/scheduling and OPS-04/05 prerequisites remain gates; no traffic switch occurred.
 
 **Kind:** VERIFY · **Depends on:** OPS-04, OPS-05, LIFE-07, PLAY-08, PROG-04
 

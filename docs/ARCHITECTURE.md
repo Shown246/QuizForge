@@ -1012,9 +1012,13 @@ users/identities, exact migration sources and actual catalog definitions. They
 stream directly through gzip/age without plaintext files. Expired drafts and
 ephemeral sessions/mail/rate/recovery state are excluded, with retired start-key
 protection retained. The loader requires a clean matching target and replays
-verified tombstones before access; the CLI currently verifies/inspects only.
-Clean-target sign-in/recovery, complete journal replay and monthly drills remain
-launch gates, not claims based on the synthetic encrypted export test.
+verified tombstones before access; the general CLI verifies/inspects only. A separate
+explicit-reference controlled drill refuses the source or populated targets and
+applies exact archived migrations/data in one transaction. It checks deferred FKs
+before re-enabling application triggers. [Real drill evidence](./runbooks/RESTORE_DRILL_2026-11-17.md)
+now proves original Auth linkage, fresh sign-in/Auth recovery, pinned history,
+two newer deletions and desktop/mobile application behavior. Global journal
+completeness, delivered email and recurring operational evidence remain launch gates.
 
 Private GitHub Free workflows use repository secrets on trusted main instead of
 unsupported private deployment-environment secrets. Backup/monitor schedules are

@@ -19,8 +19,10 @@ Managed Auth schema/ownership is never replaced. Generated Auth columns are not
 inserted. Exact Auth schemas must match. Application triggers are temporarily
 disabled only inside the restore transaction and re-enabled before commit; FK,
 content, historical result and security checks precede commit. New sessions and
-fresh recovery are verified separately. Until a real clean-target drill passes,
-the implementation is a foundation and OPS-03/06 remain incomplete.
+fresh recovery are verified separately. The [controlled clean-target drill](../runbooks/RESTORE_DRILL_2026-11-17.md)
+now passes original Auth linkage, newer account/quiz deletion replay and actual
+desktop/mobile application checks, completing OPS-03. OPS-06 retains its global
+journal coverage, delivered email and operating-prerequisite gates.
 
 The production journal uses a restricted GitHub Actions credential against a
 private repository. Encrypt UUID-only intent before dispatch. A dispatch starts

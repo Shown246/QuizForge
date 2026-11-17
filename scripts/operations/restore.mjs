@@ -104,6 +104,9 @@ export async function restoreRows(db,records,verified,{journal=[],allowPartial=f
     await db.query("update app_private.maintenance_jobs set state='pending',lease_token=null,lease_until=null,next_attempt_at=now() where state='leased'");
     await db.query("update app_private.operational_status set last_success_at=null,last_failure_at=null,failure_count=0,updated_at=now()");
     await replayTombstones(db,journal);
+    // Deferred FK events must be checked/drained before ALTER TABLE can
+    // re-enable application triggers. Keep constraint enforcement enabled.
+    await db.query('set constraints all immediate');
     for(const table of appTables)await db.query(`alter table ${table} enable trigger user`);
     await verifyRestoredData(db);
 }
