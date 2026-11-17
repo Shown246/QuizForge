@@ -218,6 +218,9 @@ signup, direct database access and schedules must also be isolated during restor
 The private schedules independently require BACKUPS_ENABLED=true or
 MONITORING_ENABLED=true and trusted main, in addition to verified keys/secrets/free-budget headroom. Do not enable them
 as proof of a completed operational setup. Actual Gmail delivery, global independent
-replay coverage, scheduled execution, free-account headroom, delivered alerts and
-representative load remain pending. Real manual private backup/journal receipts
-and the controlled application restore have evidence; M5 remains incomplete.
+replay coverage, scheduled execution and remaining free-account/release gates
+remain pending. The owner confirmed alert notification delivery. The [representative
+load report](docs/runbooks/CAPACITY_2026-11-18.md) records a full ten-learner run with
+correctness checks passing but latency/error targets missed, plus measured backup
+size and import responsiveness. Real manual private backup/journal receipts and
+the controlled application restore have evidence; M5 remains incomplete.

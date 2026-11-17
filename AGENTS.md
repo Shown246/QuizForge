@@ -1,9 +1,36 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# AI Coding Agent Instructions
 
-## This is NOT the Next.js you know
+## Project Context
+Read these files before starting relevant work:
+- docs/QuizForge_MVP_TDD
+- docs/ARCHITECTURE.md
+- docs/TASKS.md
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+## Development Rules
+- Implement one task at a time.
+- Follow the approved tech stack.
+- Reuse existing components and patterns.
+- Avoid unnecessary dependencies.
+- Keep changes small and focused.
+- Do not introduce features outside the PRD.
+- Never hardcode secrets or credentials.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+## Code Quality
+- Write readable, maintainable code.
+- Handle loading, error, and empty states.
+- Add or update tests for changed behavior.
+- Run relevant checks before marking tasks done.
 
-<!-- END:nextjs-agent-rules -->
+## Workflow
+1. Read the relevant documentation.
+2. Review existing code.
+3. Propose a short implementation plan.
+4. Implement the requested task.
+5. Run tests and checks.
+6. Update docs/TASKS.md and docs/PROGRESS.md.
+7. Summarize changes and remaining issues.
+
+## Important
+Ask for clarification when requirements conflict.
+Do not make major architectural changes
+without approval.

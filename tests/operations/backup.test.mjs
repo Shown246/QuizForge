@@ -12,7 +12,9 @@ import {snapshotLines,clearedAuth} from '../../scripts/operations/snapshot.mjs';
 import {encryptedExport} from '../../scripts/operations/backup.mjs';
 import {verifyArchive,validateRecords,verifyRestoredData} from '../../scripts/operations/restore.mjs';
 const exec=promisify(execFile);
-test('real snapshot preserves IDs/history/versions and retry protection, encrypts without plaintext, detects loss/corruption',{timeout:60000},async()=>{
+// Cross-region hosted CI took about 148 seconds with the representative database
+// present. This is an export-integrity fixture, not the learner latency benchmark.
+test('real snapshot preserves IDs/history/versions and retry protection, encrypts without plaintext, detects loss/corruption',{timeout:240000},async()=>{
     const directory=await mkdtemp(path.join(tmpdir(),'quizforge-backup-'));const db=await connect();let users=[];
     const previous=process.env.BACKUP_AGE_RECIPIENT;
     try{

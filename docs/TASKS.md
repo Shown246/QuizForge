@@ -1112,7 +1112,7 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 - [ ] Complete
 
-**Owner:** Codex · **State:** IN_PROGRESS · First hosted 15-minute run missed latency targets and lost actors; no successful ten-concurrent result is inferred. After measured authentication/region/import improvements, ordinary 100-question hosted mobile-emulated repaint is 115–239 ms; exact 2 MiB input remains slow. A fresh ten-learner run and representative private backup proof are in progress. OPS-07/live email prerequisites remain owner-deferred. [Evidence](./runbooks/CAPACITY_2026-11-18.md).
+**Owner:** Codex · **State:** IN_PROGRESS · The second real hosted 900-second run retained all ten learners, completing 481 cycles with zero failed scoring/isolation/data-loss assertions. It still fails: 80/4,745 unexpected requests (1.686%) and p95 read/check/submit 5,929/2,415/7,936 ms. Ordinary 100-question hosted mobile-emulated repaint is 115–239 ms; exact 2 MiB input remains slow. Test project is paused and original bypass revoked. Representative private backup proof is in progress. OPS-07/live email prerequisites remain owner-deferred. [Evidence](./runbooks/CAPACITY_2026-11-18.md).
 
 **Kind:** VERIFY · **Depends on:** QA-04, OPS-07
 

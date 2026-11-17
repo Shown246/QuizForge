@@ -12,7 +12,7 @@ in TASKS. It records a controlled restore, not a production launch.
 | Supabase | Isolated development project `sbbkhwkbhnylhnpsriru`, Mumbai (`ap-south-1`, verified session-pooler region); PostgreSQL 17.12; 39 applied migrations, 17 forced-RLS application tables |
 | Restore target | Separate Free project `rfryfvfotojnjhtxriep`, Singapore, PostgreSQL 17.12; initially empty, now contains the controlled archived-schema/Auth/application restore; desktop/mobile checks pass; no routed traffic. Do not reset or reuse as an empty target. |
 | Source | Private `Shown246/QuizForge`; owner confirmed creation; GitHub API read/write verified |
-| Vercel | Hobby account; dedicated `quizforge-development`, ID `prj_jlRCYZCYJDqxhE06ZuXcItBFiBl6`; Node 24.x; function region explicitly configured to `sin1`; default deployment access protection retained |
+| Vercel | Hobby account; dedicated `quizforge-development`, ID `prj_jlRCYZCYJDqxhE06ZuXcItBFiBl6`; Node 24.x; actual source DB region verified as Mumbai, then function region corrected from `sin1` to `bom1`; READY deployment `dpl_F3CGfoANaCuuShGnWL5YJEp4CA1G`; maintenance/default deployment protection retained |
 | Hosted capacity test | Separate protected `quizforge-load-test`, ID `prj_bnYAhQrXSL08LRdoUtEtOY3VYlQD`; Node 24.x, Mumbai `bom1` matching the actual development DB. Synthetic isolated data, no SMTP. This is not the maintenance-protected development deployment or a release candidate. |
 | Local runtime | Node 24.18.0/npm 11.15.0; Next 16.4.6; no Docker, per ADR 0001 |
 | Export tools | `pg` 8.23.1; age 1.3.2, upstream release archives verified against pinned SHA-256; fflate 0.8.3 for bounded ZIP read-back |

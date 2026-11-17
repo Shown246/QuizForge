@@ -15,8 +15,16 @@ authentication requests while keeping caller JWTs and authoritative restricted
 database gates, move the test app to Mumbai beside the actual source database,
 and move large imports to the existing parser in a cancellable Worker. A separate
 protected test deployment at commit `6b98df31446e076fb15727deadacfa7337f1931f`
-(`dpl_6tQgP4ke5vx3vjUEPXe4TyGQS4fq`, `bom1`) is being measured; main's compatible
-development deployment remains in maintenance mode. [ADR 0004](adr/0004-measured-study-and-import-performance.md)
+(`dpl_6tQgP4ke5vx3vjUEPXe4TyGQS4fq`, `bom1`) completed its rerun. All ten actors
+survived 900 seconds, completing 481 cycles and 83 version imports with zero failed
+score/isolation/data-loss assertions. **The gate still fails:** 80/4,745 unexpected
+requests (1.686%); p95 read/check/submit **5,929/2,415/7,936 ms**. Retries retain
+the same request and every timeout/503 stays counted. Fifty-five pressure samples
+show no new deadlock/spill, but up to three lock waiters. Provider-origin delays
+and a high-load/swap resource sample are documented without asserting one cause.
+The test project is now paused; its original bypass is revoked. Vercel requires
+one replacement automation key to remain configured on this paused project.
+Main's compatible development deployment remains in maintenance mode. [ADR 0004](adr/0004-measured-study-and-import-performance.md)
 records the trust boundary and evidence behind these refinements.
 
 Hosted Pixel 7 emulation with 4x CPU throttling measures ordinary 100-question
@@ -47,7 +55,18 @@ Latest local regression: 41 unit tests, 39 database integration tests and all
 extended authoring journey also passes desktop/mobile after the final large-paste
 newline/focus/retention change. Typecheck, lint, dependency boundaries and production
 build pass; both real encrypted-export/wire-parity checks pass. Hosted performance
-acceptance and final source publication/CI are separate remaining checks.
+acceptance remains unmet. Source/runtime checkpoint `6b98df3` is published; the
+queued-backup/workflow refinement and measured evidence are published at `56be604`.
+Database CI and backups now share a non-canceling `queue: max` concurrency group;
+the real representative backup waits behind database checks, avoiding catalog/export
+overlap. Final CI and private archive read-back remain in progress.
+
+Development deployment `dpl_F3CGfoANaCuuShGnWL5YJEp4CA1G` is READY in Mumbai,
+matching the actual source DB. Actual protected HTTP preflight confirms learner
+MAINTENANCE 503/private-no-store, unauthenticated operator 401 and authenticated
+aggregate readiness alerts. The load-generated ATTEMPT_SUBMIT_FAILURES alert is
+visible; expected deferred-email/unknown-capacity alerts remain. No SMTP or private
+backup identity was uploaded and registration remains closed.
 
 ## Current M5 evidence — 17 November 2026
 
