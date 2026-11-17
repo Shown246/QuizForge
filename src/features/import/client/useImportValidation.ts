@@ -10,7 +10,7 @@ export function useImportValidation(source:string,accepted:boolean){
     useEffect(()=>{
         if(!source || !large)return;
         let active=true;let worker:Worker|undefined;
-        const fail=()=>{if(active)setSnapshot({source,accepted,result:null,failed:true});};
+        const fail=()=>{if(active)setSnapshot({source,accepted,result:null,failed:true});worker?.terminate();};
         try{
             worker=new Worker(new URL('../domain/import.worker.ts',import.meta.url),{type:'module'});
             worker.onmessage=(event:MessageEvent<{result:ParseResult}>)=>{

@@ -15,24 +15,25 @@ const reportFile=`.local/load-report-${runLabel}.json`;
 try{await readFile(reportFile);throw new Error('Use a new run label; never overwrite measured evidence.');}catch(error){if(error.code!=='ENOENT')throw error;}
 const samples=new Map();const cold=[];const pressure=[];const contexts=[];
 const failures=[];
+const networkFailures={};
 let unexpected=0,retries=0,requests=0,responseBytes=0,completed=0,imports=0,isolationProbes=0,defects=0,learnerFailures=0,pressureFailure=false;
 let startedAt,deadline,stopping=false;
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const document={schemaVersion:1,questions:Array.from({length:20},(_,i)=>({text:`Mixed import question ${i+1} বাংলা`,options:['First','Second','Third'],correctAnswerIndex:0,explanation:'Imported immutable explanation.'}))};
 function safePlayer(value){return value===null || typeof value!=='object' || Object.entries(value).every(([key,child])=>!['correctAnswerIndex','explanation','isCorrect'].includes(key)&&safePlayer(child));}
 async function send(context,category,method,url,data,expected=200,key){
-    for(let retry=0;retry<2;retry++){
+    for(let retry=0;retry<4;retry++){
         const start=performance.now();let status=0;
         try{
             const response=await context.fetch(url,{method,maxRedirects:0,...(data?{data}:{}),...(key?{headers:{'Idempotency-Key':key}}:{})});status=response.status();
             const bytes=await response.body();responseBytes+=bytes.length;requests++;
             const elapsed=performance.now()-start;samples.set(category,[...(samples.get(category)??[]),{ms:elapsed,status}]);
-            if(status!==expected){unexpected++;throw new Error('Unexpected load HTTP outcome.');}
+            if(status!==expected){unexpected++;const error=new Error('Unexpected load HTTP outcome.');error.code=`HTTP_${status}`;throw error;}
             return bytes.length?JSON.parse(bytes.toString('utf8')):null;
         }catch(error){
-            if(!status){requests++;unexpected++;samples.set(category,[...(samples.get(category)??[]),{ms:performance.now()-start,status:0}]);}
-            if(retry===1 || (status && status<500))throw error;
-            retries++;await sleep(500);
+            if(!status){requests++;unexpected++;samples.set(category,[...(samples.get(category)??[]),{ms:performance.now()-start,status:0}]);const kind=error.message?.match(/ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|socket hang up|Timeout \d+ms exceeded/)?.[0]??'network';networkFailures[kind]=(networkFailures[kind]??0)+1;}
+            if(retry===3 || (status && status<500))throw error;
+            retries++;await sleep(500*2**retry);
         }
     }
 }
@@ -47,12 +48,13 @@ try{
         const profile=await send(context,'account','GET','/api/v1/me');assert.equal(profile.data.id,user.id);
     }
     // Login/cold observations precede the timed workload and are reported apart.
-    samples.clear();requests=0;unexpected=0;responseBytes=0;retries=0;
+    samples.clear();requests=0;unexpected=0;responseBytes=0;retries=0;for(const key of Object.keys(networkFailures))delete networkFailures[key];
     startedAt=new Date().toISOString();deadline=Date.now()+seconds*1000;
-    const observer=(async()=>{while(!stopping && Date.now()<deadline){await sleep(Math.min(15000,Math.max(0,deadline-Date.now())));if(!stopping)await observe();}})().catch(()=>{pressureFailure=true;});
+    const observer=(async()=>{while(!stopping && Date.now()<deadline){await sleep(Math.min(15000,Math.max(0,deadline-Date.now())));if(!stopping){await observe();await writeFile(`.local/load-progress-${runLabel}.json`,JSON.stringify({observedAt:new Date().toISOString(),elapsedSeconds:(Date.now()-Date.parse(startedAt))/1000,requests,unexpected,completed,learnerFailures}),{mode:0o600});}}})().catch(()=>{pressureFailure=true;});
     await Promise.all(contexts.map(async(context,index)=>{
         const foreign=fixture.users[(index+1)%concurrency];let cycle=0,submittedCount=0;
-        const initial=(await send(context,'read','GET','/api/v1/progress/summary')).data.completedAttempts;
+        let initial;
+        try{initial=(await send(context,'read','GET','/api/v1/progress/summary')).data.completedAttempts;}catch(error){learnerFailures++;deadline=Date.now();failures.push({code:error.code??'request',location:'initial progress'});return;}
         while(Date.now()<deadline){
             const cycleStarted=Date.now();
             try{
@@ -77,14 +79,14 @@ try{
                 const review=(await send(context,'read','GET',`/api/v1/attempts/${started.id}/results`)).data;assert.equal(review.correctCount,expected);assert.equal(review.versionId,started.versionId);
                 await send(context,'isolation_probe','GET',`/api/v1/quizzes/${foreign.quizzes[0].id}`,undefined,404);isolationProbes++;
                 submittedCount++;completed++;cycle++;
-            }catch(error){if(error.code==='ERR_ASSERTION')defects++;learnerFailures++;failures.push({code:error.code??'request',location:error.stack?.split('\n').find(line=>line.includes('load-run.mjs'))?.trim()});break;}
+            }catch(error){if(error.code==='ERR_ASSERTION')defects++;learnerFailures++;deadline=Date.now();failures.push({code:error.code??'request',location:error.stack?.split('\n').find(line=>line.includes('load-run.mjs'))?.trim()});break;}
             await sleep(Math.min(Math.max(0,12000-(Date.now()-cycleStarted)),Math.max(0,deadline-Date.now())));
         }
     }));
     stopping=true;await observer;await observe();
     const elapsedSeconds=(Date.now()-Date.parse(startedAt))/1000;
     const operations=Object.fromEntries([...samples].map(([name,rows])=>{const times=rows.filter(r=>r.status>0 && r.status<500).map(r=>r.ms).sort((a,b)=>a-b);const p=n=>times.length?times[Math.min(times.length-1,Math.ceil(times.length*n)-1)]:null;return [name,{count:rows.length,p50Ms:p(.5),p95Ms:p(.95),maxMs:times.at(-1)??null,statuses:rows.reduce((a,r)=>({...a,[r.status]:(a[r.status]??0)+1}),{})}];}));
-    const report={startedAt,finishedAt:new Date().toISOString(),elapsedSeconds,requestedSeconds:seconds,concurrency,hosted:true,region:'sin1',callerEnvironment:'Windows / Asia-Dhaka; physical network location not independently verified',dataset:fixture.counts,datasetAccounts:fixture.users.length,requests,unexpected,retries,unexpectedPercent:requests?100*unexpected/requests:null,completed,imports,isolationProbes,scoringIsolationOrDataLossDefects:defects,learnerFailures,failures,responseBodyBytes:responseBytes,providerTransferUsageMeasured:false,operations,cold,pressure,pressureFailure,meetsDuration:elapsedSeconds>=900 && seconds>=900,meetsTargets:!pressureFailure&&learnerFailures===0&&defects===0&&unexpected/requests<.01&&(operations.read?.p95Ms??Infinity)<=1000&&(operations.check?.p95Ms??Infinity)<=1000&&(operations.submit?.p95Ms??Infinity)<=2000};
+    const report={startedAt,finishedAt:new Date().toISOString(),elapsedSeconds,requestedSeconds:seconds,concurrency,hosted:true,region:target.region??'sin1',callerEnvironment:'Windows / Asia-Dhaka; physical network location not independently verified',dataset:fixture.counts,datasetAccounts:fixture.users.length,requests,unexpected,retries,networkFailures,unexpectedPercent:requests?100*unexpected/requests:null,completed,imports,isolationProbes,scoringIsolationOrDataLossDefects:defects,learnerFailures,failures,responseBodyBytes:responseBytes,providerTransferUsageMeasured:false,operations,cold,pressure,pressureFailure,meetsDuration:elapsedSeconds>=900 && seconds>=900,meetsTargets:!pressureFailure&&learnerFailures===0&&defects===0&&unexpected/requests<.01&&(operations.read?.p95Ms??Infinity)<=1000&&(operations.check?.p95Ms??Infinity)<=1000&&(operations.submit?.p95Ms??Infinity)<=2000};
     await writeFile(reportFile,JSON.stringify(report,null,2)+'\n',{flag:'wx',mode:0o600});
     console.log(JSON.stringify({report:reportFile,elapsedSeconds,requests,unexpected,completed,defects,learnerFailures,readP95Ms:operations.read?.p95Ms,checkP95Ms:operations.check?.p95Ms,submitP95Ms:operations.submit?.p95Ms,meetsTargets:report.meetsTargets}));
     if(!report.meetsTargets)process.exitCode=1;

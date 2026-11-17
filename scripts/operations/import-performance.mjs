@@ -13,6 +13,11 @@ try{
     await page.route('**/*',route=>route.continue({headers:{...route.request().headers(),...(new URL(route.request().url()).origin===config.APP_ORIGIN?{'x-vercel-protection-bypass':config.VERCEL_AUTOMATION_BYPASS_SECRET}:{})}}));
     await page.goto(config.APP_ORIGIN+'/sign-in');await page.getByLabel('Email',{exact:true}).fill(user.email);await page.getByLabel('Password',{exact:true}).fill(user.password);await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.waitForURL('**/dashboard');
     await page.goto(config.APP_ORIGIN+'/quizzes/new');await page.getByLabel('JSON source',{exact:true}).waitFor();
+    async function source(value,paste=false){
+        const field=page.getByLabel('JSON source',{exact:true});if(!await field.isVisible())await page.getByText('Original JSON source',{exact:true}).click();
+        if(paste){const intercepted=await field.evaluate((element,text)=>{element.focus();element.setSelectionRange(0,element.value.length);const clipboard=new DataTransfer();clipboard.setData('text/plain',text);return !element.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData:clipboard}));},value);if(!intercepted)throw new Error('Large paste was not intercepted.');}
+        else await field.fill(value,{timeout:30000});
+    }
     const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
     const ordinary={schemaVersion:1,questions:Array.from({length:100},(_,i)=>({text:`Question ${i+1} বাংলা\n\n\`\`\`js\nconst n = ${i};\n\`\`\``,options:['First','Second','Third'],correctAnswerIndex:i%3,explanation:'A stored explanation.'}))};
     const boundary=structuredClone(ordinary);
@@ -23,9 +28,9 @@ try{
     const measurements=[];
     for(const [name,document]of [['100_questions',ordinary],['exact_2MiB',boundary]]){
         for(let sample=0;sample<3;sample++){
-            await page.getByLabel('JSON source',{exact:true}).fill('');
-            await page.evaluate(()=>{window.__qfTiming={started:null,paint:null};const capture=event=>{if(event.target?.getAttribute('aria-label')!=='JSON source')return;window.__qfTiming.started=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>{window.__qfTiming.paint=performance.now();}));window.removeEventListener('input',capture,true);};window.addEventListener('input',capture,true);});
-            await page.getByLabel('JSON source',{exact:true}).fill(JSON.stringify(document),{timeout:30000});
+            await source('');
+            await page.evaluate(()=>{window.__qfTiming={started:null,paint:null};const capture=event=>{if(event.target?.getAttribute('aria-label')!=='JSON source')return;window.__qfTiming.started=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>{window.__qfTiming.paint=performance.now();}));window.removeEventListener('input',capture,true);window.removeEventListener('paste',capture,true);};window.addEventListener('input',capture,true);window.addEventListener('paste',capture,true);});
+            await source(JSON.stringify(document),name==='exact_2MiB');
             await page.waitForFunction(()=>window.__qfTiming?.paint!==null,undefined,{timeout:30000});
             await page.getByRole('button',{name:'Review and edit questions',exact:true}).waitFor({state:'visible',timeout:30000});
             if(!(await page.getByRole('button',{name:'Review and edit questions',exact:true}).isEnabled()))throw new Error('Boundary import was not valid.');
@@ -33,17 +38,17 @@ try{
         }
     }
     const before=await page.getByLabel('JSON source',{exact:true}).inputValue();
-    await page.getByLabel('JSON source',{exact:true}).fill(' '.repeat(2*1024*1024+1),{timeout:30000});
+    await source(' '.repeat(2*1024*1024+1),true);
     if(await page.getByLabel('JSON source',{exact:true}).inputValue()!==before || !(await page.getByText('Import exceeds 2 MiB. Existing source retained.',{exact:true}).isVisible()))throw new Error('Oversize paste did not preserve the draft.');
     // Changing the source cancels large work; an obsolete invalid result must
     // never replace the final valid source or authorize a stale document.
-    await page.getByLabel('JSON source',{exact:true}).fill(JSON.stringify({...boundary,schemaVersion:2}),{timeout:30000});
-    await page.getByLabel('JSON source',{exact:true}).fill(JSON.stringify(ordinary));
+    await source(JSON.stringify({...boundary,schemaVersion:2}),true);
+    await source(JSON.stringify(ordinary));
     await page.getByRole('button',{name:'Review and edit questions',exact:true}).waitFor({state:'visible'});
     await page.waitForTimeout(8000);
     if(!(await page.getByRole('button',{name:'Review and edit questions',exact:true}).isEnabled()))throw new Error('Stale validation replaced the latest source.');
     await page.evaluate(()=>{window.__qfOriginalWorker=window.Worker;window.Worker=function(){throw new Error('Controlled unavailable worker.');};});
-    await page.getByLabel('JSON source',{exact:true}).fill(JSON.stringify(boundary),{timeout:30000});
+    await source(JSON.stringify(boundary),true);
     await page.getByText('Background validation is unavailable.',{exact:false}).waitFor();
     if(await page.getByLabel('JSON source',{exact:true}).inputValue()!==JSON.stringify(boundary))throw new Error('Unavailable worker lost the source.');
     await page.evaluate(()=>{window.Worker=window.__qfOriginalWorker;});

@@ -54,6 +54,14 @@ test('import repair, correction, tab recovery, uncertain save, library and stale
         await page.getByLabel('JSON source',{exact:true}).fill(JSON.stringify(importDocument));
         await expect(page.getByRole('button',{name:'Review and edit questions'})).toBeEnabled();await page.waitForTimeout(500);
         await expect(page.getByRole('button',{name:'Review and edit questions'})).toBeEnabled();
+        const collapsedRaw=JSON.stringify({...large,questions:large.questions.map(q=>({...q,text:'Q'.repeat(3000)}))},null,2);
+        const intercepted=await page.getByLabel('JSON source',{exact:true}).evaluate((element,raw)=>{const field=element as HTMLTextAreaElement;field.setSelectionRange(0,field.value.length);const clipboard=new DataTransfer();clipboard.setData('text/plain',raw.replaceAll('\n','\r\n'));return !field.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData:clipboard}));},collapsedRaw);
+        expect(intercepted).toBe(true);
+        await expect(page.getByText('Original JSON source',{exact:true})).toBeFocused();
+        await expect(page.getByLabel('JSON source',{exact:true})).not.toBeVisible();await expect(page.getByLabel('JSON source',{exact:true})).toHaveValue(collapsedRaw);
+        await expect(page.getByRole('button',{name:'Review and edit questions'})).toBeEnabled();
+        await page.getByText('Original JSON source',{exact:true}).click();await expect(page.getByLabel('JSON source',{exact:true})).toBeVisible();
+        await page.getByLabel('JSON source',{exact:true}).fill(JSON.stringify(importDocument));
         await page.evaluate(()=>{Object.defineProperty(window,'Worker',{configurable:true,value:class{constructor(){throw new Error('Controlled unavailable worker.');}}});});
         await page.getByLabel('JSON source',{exact:true}).fill(largeRaw);
         await expect(page.getByText('Background validation is unavailable.',{exact:false})).toBeVisible();

@@ -12,7 +12,7 @@ export async function storedBackup(runId,token){
     if(run.conclusion!=='success' || run.head_branch!=='main' || run.event!=='workflow_dispatch' || run.repository.id!==repository.id || run.head_repository.id!==repository.id || run.path!=='.github/workflows/backup.yml')throw new Error('Trusted successful manual backup required.');
     const inventory=await get(`/actions/runs/${runId}/artifacts?per_page=100`);
     if(inventory.total_count!==1 || inventory.artifacts.length!==1)throw new Error('Unexpected backup artifact inventory.');
-    const artifact=inventory.artifacts[0];const limit=5*1024*1024;
+    const artifact=inventory.artifacts[0];const limit=20*1024*1024;
     if(artifact.name!==`backup-${runId}-${run.run_attempt}` || artifact.expired || artifact.size_in_bytes>limit || !/^sha256:[a-f0-9]{64}$/.test(artifact.digest??'') || Date.parse(artifact.expires_at)<=Date.now() || Date.parse(artifact.expires_at)-Date.parse(artifact.created_at)>7*86400000+60000)throw new Error('Invalid backup artifact metadata.');
     const response=await fetch(`${root}/actions/artifacts/${artifact.id}/zip`,{headers,redirect:'manual',signal:AbortSignal.timeout(15000)});
     if(response.status!==302)throw new Error('Private artifact unavailable.');

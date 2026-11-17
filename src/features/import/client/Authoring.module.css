@@ -1,0 +1,10 @@
+.json {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: .875rem;
+    line-height: 1.5;
+    font-kerning: none;
+    font-variant-ligatures: none;
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow-x: auto;
+}
