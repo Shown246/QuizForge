@@ -192,7 +192,8 @@ starts the current `npm run start` build and exercises the production CSP.
 The [operations runbook](docs/runbooks/OPERATIONS.md) records the actual environment,
 restricted monitoring, private encrypted journal receipts, backup configuration,
 retention, secret custody, capacity response and restore gates. Apply the additive
-`20261117122013_operational_readiness.sql` migration and regenerate DB types before
+`20261117122013_operational_readiness.sql` and
+`20261117130809_operational_metric_retention.sql` migrations and regenerate DB types before
 deploying this compatible app. It adds two small content-free operator tables and
 one service-only RPC; learner contracts and historical scoring are unchanged.
 

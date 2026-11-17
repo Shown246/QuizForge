@@ -11,5 +11,5 @@ export const dynamic = 'force-dynamic';
 export default async function Page({params}:{params:Promise<{id:string}>}) {
     const account=await requirePageAccount(); let job: DeletionJob;
     try {job=(await deletionOperation({operation:'status',id:attemptId((await params).id)}) as unknown as {data:DeletionJob}).data;} catch(error) {if(error instanceof HttpError && error.status===404) notFound();throw error;}
-    return <><SessionBoundary owner={account.id}/><h1>Quiz deletion</h1><DeletionStatus initial={job}/><p><Link href="/quizzes">My Quizzes</Link> Â· <Link href="/progress">Progress</Link> Â· <Link href="/collections">Collections</Link></p></>;
+    return <><SessionBoundary owner={account.id}/><h1>Quiz deletion</h1><DeletionStatus initial={job}/><p><Link href="/quizzes">My Quizzes</Link> · <Link href="/progress">Progress</Link> · <Link href="/collections">Collections</Link></p></>;
 }

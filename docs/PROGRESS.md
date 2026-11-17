@@ -1,6 +1,6 @@
 # Implementation progress
 
-## Current M5 evidence â€” 17 November 2026
+## Current M5 evidence — 17 November 2026
 
 Owner: Codex. Operational foundations are implemented and locally verified;
 **M5 is not complete**. Supabase MCP matches the isolated development project.
@@ -13,6 +13,9 @@ remote/deployed evidence are tracked separately. Earlier sections are historical
   migration/service-role snapshot check, then applied to the isolated hosted
   database. Types regenerated: 17 private tables. Two new forced-RLS tables hold
   seven-day safe outcome counters and five constant-size budget observations.
+  Forward migration `20261117130809_operational_metric_retention.sql` also expires
+  counters through scheduled retention during idle periods, retaining seven UTC
+  dates; the earlier applied migration was not rewritten.
   The aggregate RPC is service-only; real-role tests deny learners and direct
   service-role table access. The function/grant inventory is regenerated.
 - Pinned pg 8.23.1/age 1.3.2 export one repeatable-read snapshot with checksummed
@@ -45,11 +48,16 @@ remote/deployed evidence are tracked separately. Earlier sections are historical
   remain disabled pending real operating inputs. Trusted-main repository secrets
   replace unsupported private Free environment secrets (ADR 0003). No paid feature,
   public storage, registration cap or history/retention reduction was introduced.
-- Checks pass: **40 unit tests**, **38 integration tests**, **16 database boundary
+- Checks pass: **40 unit tests**, **39 integration tests**, **16 database boundary
   and fresh-schema checks**, **4 public browser smoke tests**, and **20 desktop/mobile
   identity/authoring/attempt/progress/deletion journeys**. Typecheck, lint, dependency
   boundaries and production build pass. Browser-secret audit: **27 assets**, no
   operational credentials. The synthetic export was rerun after catalog expansion.
+- First remote run `44088715498` and development deployment
+  `dpl_CUuWi1Ha1VCA4SoWhDk9D4Zk3kus` failed because Windows source transport
+  decoded UTF-8 incorrectly. No successful remote verification is claimed from
+  them. Publication framing is corrected to ASCII-safe JSON, with an independently
+  computed full Git tree hash required to match the API before updating main.
 - [Runbook](runbooks/OPERATIONS.md), ADR 0002/0003, README, architecture, environment
   example and TASKS record the exact recovery/rotation/retention behavior and gates.
   Provider advisories identify the intentional restricted learner-RPC SECURITY
@@ -70,7 +78,7 @@ locally verified. M4 evidence and production-browser regression corrections are
 recorded at the end of this document. M5 external readiness and remote CI remain
 separate gates; local journal tests are not production storage/restore proof.
 
-## M0 â€” 2026-11-17
+## M0 — 2026-11-17
 
 Owner: Codex. Implementation and local verification finished. Remote CI execution
 is pending repository/environment setup; FND-08 and dependent DB-06 remain
@@ -122,7 +130,7 @@ GitHub. Configure the protected `development` environment's
 Untrusted pull requests receive no database secrets. Deployed email, production
 capacity/backups and product journeys remain in later milestones.
 
-## M1 â€” 2026-11-17
+## M1 — 2026-11-17
 
 Owner: Codex. Identity, email and collections code is implemented. The next gate
 is owner configuration of hosted Supabase Auth hook/callback settings, followed
@@ -411,7 +419,7 @@ GitHub runner success, production migration or deployed-service acceptance is
 claimed; this workspace still has no Git repository/remote. FND-08/MAIL-05 and
 M4/M5 operational gates retain their existing status.
 
-## M4 â€” 2026-11-17
+## M4 — 2026-11-17
 
 Owner: Codex. Progress, deletion and retention are implemented following the
 existing architecture, caller-JWT learner boundaries, operational-role separation,
@@ -433,7 +441,7 @@ See [LIFECYCLE.md](LIFECYCLE.md) for the runnable contracts and operational defa
 | LIFE-06 | Bounded 15-minute retention job enforces 24-hour expiry, seven-day post-expiry draft/answer removal, expired generic receipts/rates, token erasure, terminal mail/recovery cleanup, 90-day events and eligible 14-day jobs/tombstones. Completed retries and pinned versions survive. Failed jobs and protected retired keys remain; constant-size residual status retention is explicit. Mail-worker cleanup follows the same bounded terminal-metadata rule. |
 | LIFE-07 | Keyboard-native quiz/account confirmation, cancel/Escape/focus restoration, recent reauthentication, pending/failed/complete status and privacy wording. Lost quiz-delete replies survive navigation via library retry controls. Account deletion clears reachable drafts, blocks late writes, bypasses invalidated unload guards and signs stale tabs out. Source tabs retain their intended confirmation redirect. |
 
-Migrations 026â€“037 were applied only to the isolated hosted development project.
+Migrations 026–037 were applied only to the isolated hosted development project.
 Applied SQL was never rewritten. Forward fixes address hosted Auth-grant behavior,
 operator helper grants, immediate lease constraints, table-specific retention
 predicates and a real move/delete rate-bucket lock inversion found by tests.
@@ -465,7 +473,7 @@ Actual verification:
 
 - `npm test`: 34 tests pass across 10 files, including schema bounds/Unicode/hash
   regressions, encrypted journal replay/tamper/retention and late-write fencing.
-- `npm run test:integration`: 35 tests pass across M1â€“M4. The nine M4 cases use real
+- `npm run test:integration`: 35 tests pass across M1–M4. The nine M4 cases use real
   roles, committed independent connections, actual PostgREST/error mapping, bounded
   purge/retention fixtures, rollback and a real administrative Auth removal. Worker
   tests scope claims to their synthetic job; no unrelated job is processed.
@@ -475,7 +483,7 @@ Actual verification:
   `npm run db:types` regenerated the 15-table inventory.
 - `npm run test:identity-browser`: all 20 desktop Chromium/Pixel 7 journeys pass
   against a fresh optimized production server. This includes the six new M4 runs
-  plus all M1â€“M3 journeys, disclosure checks and actual session recovery. An explicit
+  plus all M1–M3 journeys, disclosure checks and actual session recovery. An explicit
   response-header check confirms production CSP omits unsafe-eval. Earlier stale
   development/CSP/fixture failures are not counted as passing acceptance. Browser
   job-status tests drive synthetic metadata transitions; journal durability and real

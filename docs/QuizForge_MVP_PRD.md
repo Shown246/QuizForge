@@ -1,4 +1,4 @@
-# QuizForge â€” Product Requirements Document (PRD)
+# QuizForge — Product Requirements Document (PRD)
 
 **Product:** QuizForge  
 **Document version:** 1.1  
@@ -89,7 +89,7 @@ These are **proposed pilot targets**, not validated benchmarks or launch commitm
 | Activation rate | Share of newly registered users who save a quiz and complete their first attempt within 7 days | At least 35% |
 | Import completion rate | Share of learners starting an import who successfully save a quiz in that session | At least 80% |
 | Attempt completion rate | Share of started quiz sessions that are finished and submitted | At least 70% |
-| Week-4 learner return | Share of activated users completing an attempt during days 22â€“28 after signup | At least 20% |
+| Week-4 learner return | Share of activated users completing an attempt during days 22–28 after signup | At least 20% |
 | Repeat practice rate | Share of activated users who complete a second attempt within 14 days | Establish baseline during pilot |
 
 Monitor user-reported inaccuracies, import confusion, abandoned quizzes, and lost-progress complaints alongside these measures.
@@ -106,7 +106,7 @@ Monitor user-reported inaccuracies, import confusion, abandoned quizzes, and los
 |---|---|---|
 | Job seekers | Prepare for interviews and aptitude tests | Product Manager Interview Prep |
 | Software professionals | Practice technical knowledge | Frontend Developer Interviews |
-| School/university students | Revise course material | Biology â€” Semester 2 |
+| School/university students | Revise course material | Biology — Semester 2 |
 | Competitive exam candidates | Cover several syllabus areas | Government Job Exam Prep |
 | Self-directed learners | Test retention on a personal interest | World History |
 
@@ -132,13 +132,13 @@ Monitor user-reported inaccuracies, import confusion, abandoned quizzes, and los
 
 ### 4.1 Priority definitions
 
-- **P0 â€” Required for launch:** Without this, the MVP does not deliver its core promise.
-- **P1 â€” Valuable follow-up:** Intended for a subsequent release, not a reason to delay v1.
-- **P2 â€” Future opportunity:** Explore after learning from actual usage.
+- **P0 — Required for launch:** Without this, the MVP does not deliver its core promise.
+- **P1 — Valuable follow-up:** Intended for a subsequent release, not a reason to delay v1.
+- **P2 — Future opportunity:** Explore after learning from actual usage.
 
 ### 4.2 Features by priority
 
-| Area | P0 â€” MVP | P1 â€” Next | P2 â€” Later |
+| Area | P0 — MVP | P1 — Next | P2 — Later |
 |---|---|---|---|
 | Accounts | Sign up, sign in/out, recover account, account deletion | Additional sign-in choices | Team and organization accounts |
 | Collections | Create, rename, view, delete empty collections | Reorder/customize collections | Nested collections |
@@ -165,7 +165,7 @@ The following are **not** part of v1:
 
 ### 4.4 Scope guardrail
 
-**The complete MVP learning loop is:** **Create account â†’ Organize â†’ Import â†’ Preview â†’ Save â†’ Practice â†’ Review â†’ Track â†’ Retry.** A new feature should be added to v1 only if it meaningfully improves this loop or is necessary for user trust and safety.
+**The complete MVP learning loop is:** **Create account → Organize → Import → Preview → Save → Practice → Review → Track → Retry.** A new feature should be added to v1 only if it meaningfully improves this loop or is necessary for user trust and safety.
 
 ---
 
@@ -190,13 +190,13 @@ The product uses these **user-facing concepts**. This section describes product 
 
 ## 6. Primary user journeys
 
-### J-01 â€” First-time learner starts practicing
+### J-01 — First-time learner starts practicing
 
 **Starting point:** A visitor with no QuizForge account.
 
 1. Reads a simple description of how AI-generated questions become quizzes.
 2. Creates an account and reaches the dashboard.
-3. Sees a helpful empty state and creates a collection, such as â€œAccounting Interview Prep.â€
+3. Sees a helpful empty state and creates a collection, such as “Accounting Interview Prep.”
 4. Opens **Create Quiz** and copies a suggested AI prompt.
 5. Uses an external AI assistant to create MCQs and copies the JSON response.
 6. Pastes the content into QuizForge and resolves any validation errors.
@@ -207,7 +207,7 @@ The product uses these **user-facing concepts**. This section describes product 
 
 **Successful outcome:** A saved quiz and completed attempt are visible when the learner returns.
 
-### J-02 â€” Returning learner takes an exam-style quiz
+### J-02 — Returning learner takes an exam-style quiz
 
 1. Signs in and sees recent quizzes and learning activity.
 2. Opens a previously saved quiz.
@@ -219,7 +219,7 @@ The product uses these **user-facing concepts**. This section describes product 
 
 **Successful outcome:** The new attempt is recorded separately and progress summaries reflect the completed quiz.
 
-### J-03 â€” Learner corrects an invalid import
+### J-03 — Learner corrects an invalid import
 
 1. Pastes an AI response containing malformed or unsupported JSON.
 2. Sees an understandable explanation of what needs correction.
@@ -229,7 +229,7 @@ The product uses these **user-facing concepts**. This section describes product 
 
 **Successful outcome:** The learner can recover independently from common import mistakes.
 
-### J-04 â€” Learner organizes and edits existing content
+### J-04 — Learner organizes and edits existing content
 
 1. Opens a collection and locates a quiz.
 2. Renames or moves the quiz if necessary.
@@ -239,7 +239,7 @@ The product uses these **user-facing concepts**. This section describes product 
 
 **Successful outcome:** Updating learning material does not retroactively alter historical results.
 
-### J-05 â€” Learner returns to monitor progress
+### J-05 — Learner returns to monitor progress
 
 1. Opens the dashboard or Progress area.
 2. Sees completed attempts, average accuracy, and recent activity.
@@ -309,7 +309,7 @@ The IDs in this section identify **product requirements** for design review and 
 **Supported content in v1 (product-level rules)**
 
 - Text-based questions with **exactly one** correct answer.
-- **2â€“6 distinct answer options** per question; four is the recommended default.
+- **2–6 distinct answer options** per question; four is the recommended default.
 - A quiz has at least one question.
 - Each question contains question text, options, and a specified correct answer.
 - Explanations are strongly encouraged but optional.
@@ -388,7 +388,7 @@ The IDs in this section identify **product requirements** for design review and 
 - The correct answer is not revealed before the learner chooses to check it.
 - Checked questions remain visibly checked when revisited.
 - Completing practice creates a saved result that includes correct, incorrect, and unanswered counts.
-- Missing explanations display a neutral â€œNo explanation providedâ€ message rather than appearing broken.
+- Missing explanations display a neutral “No explanation provided” message rather than appearing broken.
 
 ### 7.7 Exam Mode
 
@@ -423,7 +423,7 @@ The IDs in this section identify **product requirements** for design review and 
 - **1 point** for a correct answer.
 - **0 points** for an incorrect or unanswered question.
 - No negative marking or partial credit.
-- **Percentage score = (number of correct answers Ã· total questions) Ã— 100**.
+- **Percentage score = (number of correct answers ÷ total questions) × 100**.
 - Display percentages consistently, rounded for presentation if needed.
 
 **Acceptance criteria**
@@ -475,18 +475,18 @@ The IDs in this section identify **product requirements** for design review and 
 
 The authenticated platform should offer:
 
-1. **Dashboard** â€” overview and quick return to learning.
-2. **Collections** â€” organized study topics and goals.
-3. **My Quizzes** â€” all saved quizzes across collections.
-4. **Progress** â€” performance history and trends.
-5. **Account / Settings** â€” profile and account management.
-6. **Create Quiz** â€” prominent action accessible from main learning screens.
+1. **Dashboard** — overview and quick return to learning.
+2. **Collections** — organized study topics and goals.
+3. **My Quizzes** — all saved quizzes across collections.
+4. **Progress** — performance history and trends.
+5. **Account / Settings** — profile and account management.
+6. **Create Quiz** — prominent action accessible from main learning screens.
 
 ### 8.2 Screen inventory
 
 | Screen | Essential content / actions |
 |---|---|
-| Landing | Clear value proposition and explanation of the AI â†’ QuizForge flow; signup/sign-in actions |
+| Landing | Clear value proposition and explanation of the AI → QuizForge flow; signup/sign-in actions |
 | Signup / Sign-in / Recovery | Account entry and understandable guidance/errors |
 | New-user dashboard | Clear empty states and steps for creating a first collection and quiz |
 | Returning-user dashboard | Key counts, recent quizzes, attempts, and next actions |
@@ -538,7 +538,7 @@ QuizForge checks that the imported content is **usable as a quiz**, not that eve
 
 ### 9.3 Content boundaries
 
-**Working assumptions for v1:** text-only MCQs; 1â€“100 questions per quiz; 2â€“6 options per question; no embedded media. If input exceeds supported limits, explain the limitation and what the learner can do next. Detailed format rules and constraints will be in the TDD.
+**Working assumptions for v1:** text-only MCQs; 1–100 questions per quiz; 2–6 options per question; no embedded media. If input exceeds supported limits, explain the limitation and what the learner can do next. Detailed format rules and constraints will be in the TDD.
 
 ---
 
@@ -558,7 +558,7 @@ QuizForge checks that the imported content is **usable as a quiz**, not that eve
 | A save or submit fails | Explain what happened, provide a retry path, and do not falsely claim success. |
 | Session expires during a task | Explain that the user must sign in again; retain work where reasonably possible. |
 | A deleted quiz is opened from an old link | Friendly unavailable-content message and return navigation. |
-| Quiz has no previous attempts | Show â€œNot attempted yet,â€ not a fabricated score or trend. |
+| Quiz has no previous attempts | Show “Not attempted yet,” not a fabricated score or trend. |
 | Quiz is edited after previous attempts | Historical review remains faithful to the original completed attempt. |
 | A user has no completed attempts | Progress shows a useful empty state rather than an average of 0%. |
 
@@ -621,7 +621,7 @@ QuizForge checks that the imported content is **usable as a quiz**, not that eve
 | A-09 | Deleting a nonempty collection is blocked | Reduces accidental loss of study materials. |
 | A-10 | Quiz deletion also removes associated learner-visible history | Keeps deletion behavior straightforward and predictable. |
 | A-11 | English interface at launch; question content is not restricted to English | Focuses initial UX while allowing diverse study topics. |
-| A-12 | Up to 100 questions, with 2â€“6 options each | Sets a practical, understandable initial content boundary. |
+| A-12 | Up to 100 questions, with 2–6 options each | Sets a practical, understandable initial content boundary. |
 | A-13 | The MVP is free to use | Allows the team to validate usefulness before monetization. |
 
 **No additional product decisions are required to use this PRD as a design baseline.** Working assumptions should be reviewed before release and recorded if changed.
@@ -640,7 +640,7 @@ The TDD will define the implementation choices needed to satisfy the user-facing
 | JSON feels too technical | Users abandon import | Copyable prompts, simple guidance, understandable validation errors |
 | The app feels like a one-time converter | Low repeat engagement | Saved library, retries, results, meaningful progress views |
 | Quiz editing changes what old scores mean | Learner trust erodes | Preserve historical attempt content and results |
-| Users confuse coverage with mastery | Misleading confidence | Use clearly defined labels and avoid unsupported â€œmasteryâ€ claims |
+| Users confuse coverage with mastery | Misleading confidence | Use clearly defined labels and avoid unsupported “mastery” claims |
 | Users accidentally delete work | Loss of trust | Confirmation, warnings, safe collection deletion rule |
 | MVP scope grows too large | Slow launch and fragmented experience | Prioritize P0 learning loop, defer advanced features |
 | Learners cannot use the app comfortably on phones | Drop-off during practice | Mobile-first design and usability testing of core flows |
@@ -654,11 +654,11 @@ These are **product delivery milestones**, not an engineering schedule. No dates
 
 | Milestone | User-visible outcome | Exit condition |
 |---|---|---|
-| M1 â€” Workspace | Learner can register, sign in, and organize collections | Account and collection journeys are understandable and consistent |
-| M2 â€” Quiz creation | Learner can use the prompt, paste JSON, correct errors, preview, and save | Complete import-to-library journey succeeds with representative content |
-| M3 â€” Quiz experience | Learner can complete Practice and Exam modes | Navigation, answer feedback, submission, and results behave as defined |
-| M4 â€” Learning history | Learner can revisit quizzes, attempts, and progress | History is accurate, meaningful, and remains valid after quiz edits |
-| M5 â€” MVP readiness | Entire product is reliable and usable | Release acceptance checklist is satisfied across supported devices |
+| M1 — Workspace | Learner can register, sign in, and organize collections | Account and collection journeys are understandable and consistent |
+| M2 — Quiz creation | Learner can use the prompt, paste JSON, correct errors, preview, and save | Complete import-to-library journey succeeds with representative content |
+| M3 — Quiz experience | Learner can complete Practice and Exam modes | Navigation, answer feedback, submission, and results behave as defined |
+| M4 — Learning history | Learner can revisit quizzes, attempts, and progress | History is accurate, meaningful, and remains valid after quiz edits |
+| M5 — MVP readiness | Entire product is reliable and usable | Release acceptance checklist is satisfied across supported devices |
 
 ### 14.1 Recommended validation activities
 
@@ -710,7 +710,7 @@ These are **product delivery milestones**, not an engineering schedule. No dates
 
 ## 16. Future product roadmap (not MVP commitments)
 
-### Phase 2 â€” Better individual learning
+### Phase 2 — Better individual learning
 
 - Wrong-answer-only retries and bookmarked questions.
 - Notes on questions and quizzes.
@@ -720,7 +720,7 @@ These are **product delivery milestones**, not an engineering schedule. No dates
 - More detailed progress insights and learning reminders.
 - Additional question types and richer content formats.
 
-### Phase 3 â€” Sharing, community, and built-in AI
+### Phase 3 — Sharing, community, and built-in AI
 
 - Private share links and public quiz publishing.
 - Community question collections and user-generated discoverability.
@@ -729,7 +729,7 @@ These are **product delivery milestones**, not an engineering schedule. No dates
 - More advanced adaptive learning and study-plan experiences.
 - Monetization based on validated user needs and usage patterns.
 
-Roadmap ideas should be prioritized using evidence from learner interviews, activation, repeat practice, and feedbackâ€”not treated as implied v1 requirements.
+Roadmap ideas should be prioritized using evidence from learner interviews, activation, repeat practice, and feedback—not treated as implied v1 requirements.
 
 ---
 

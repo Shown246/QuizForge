@@ -7,7 +7,7 @@
 
 Use this file to choose, execute, and track small implementation tasks. [ARCHITECTURE.md](./ARCHITECTURE.md) defines the boundaries agents must preserve; the [TDD](./QuizForge_MVP_TDD.md) defines detailed technical contracts; the [PRD](./QuizForge_MVP_PRD.md) defines product requirements. The [import schema](./docs/quizforge-import.schema.json) and [example](./docs/quizforge-import.example.json) remain the external format contract.
 
-**Navigation:** [Working rules](#1-how-to-use-this-plan) Â· [Sequence and gates](#2-execution-sequence-and-milestone-gates) Â· [M0 foundation](#3-m0--foundation-contracts-and-database-boundaries) Â· [M1 workspace](#4-m1--identity-email-and-collections) Â· [M2 creation](#5-m2--import-authoring-and-library) Â· [M3 attempts](#6-m3--attempts-player-and-results) Â· [M4 progress/lifecycle](#7-m4--progress-deletion-and-retention) Â· [M5 operations](#8-m5--operational-readiness) Â· [Quality/release](#9-final-verification-and-release) Â· [Traceability](#10-requirement-coverage) Â· [Future work](#11-follow-up-work-and-plan-maintenance)
+**Navigation:** [Working rules](#1-how-to-use-this-plan) · [Sequence and gates](#2-execution-sequence-and-milestone-gates) · [M0 foundation](#3-m0--foundation-contracts-and-database-boundaries) · [M1 workspace](#4-m1--identity-email-and-collections) · [M2 creation](#5-m2--import-authoring-and-library) · [M3 attempts](#6-m3--attempts-player-and-results) · [M4 progress/lifecycle](#7-m4--progress-deletion-and-retention) · [M5 operations](#8-m5--operational-readiness) · [Quality/release](#9-final-verification-and-release) · [Traceability](#10-requirement-coverage) · [Future work](#11-follow-up-work-and-plan-maintenance)
 
 ## 1. How to use this plan
 
@@ -31,7 +31,7 @@ If a task becomes too large for one focused implementation/review, split it into
 
 ### 1.3 Scope guardrails
 
-Use the confirmed decisions and proposed engineering baselines with the distinction documented in ARCHITECTURE Â§1. Do not add account-count caps, paid upgrades, built-in AI calls, search, sharing, timers, shuffling, multi-answer questions, document uploads, rich media, offline support, or guaranteed cross-device unfinished-attempt resume. Search and the other excluded features belong to a later plan.
+Use the confirmed decisions and proposed engineering baselines with the distinction documented in ARCHITECTURE §1. Do not add account-count caps, paid upgrades, built-in AI calls, search, sharing, timers, shuffling, multi-answer questions, document uploads, rich media, offline support, or guaranteed cross-device unfinished-attempt resume. Search and the other excluded features belong to a later plan.
 
 The MVP includes open verified registration, private study content, same-tab best-effort recovery, immutable versions, server scoring, Nodemailer/Gmail, and daily encrypted backups retained seven days. The 100-account / 10-concurrent-learner figures are test workloads, not product quotas.
 
@@ -41,22 +41,22 @@ The MVP includes open verified registration, private study content, same-tab bes
 |---|---|---|
 | M0 Foundation | FND, CON, DB | Reproducible local build/tests; contracts executable; direct-table access denied and real-role owner isolation proven |
 | M1 Workspace | AUTH, MAIL, COL | Local account/collection journeys work; deployed email evidence is tracked separately in OPS-02 |
-| M2 Creation | IMP, QUIZ | Paste â†’ reviewed repairs â†’ edit/preview â†’ atomic save â†’ library works; versions and conflicts are correct |
+| M2 Creation | IMP, QUIZ | Paste → reviewed repairs → edit/preview → atomic save → library works; versions and conflicts are correct |
 | M3 Attempts | ATT, PLAY | Both modes produce one correct historical result; concurrency, retries, disclosure, and refresh recovery pass |
 | M4 Progress/lifecycle | PROG, LIFE | Exact aggregates, history/trends, immediate deletion gates, durable purges, and retention work |
 | M5 Readiness | OPS, QA, REL | Actual service configuration, measured quality/capacity, full restore, runbooks, and release gates pass |
 
-Recommended main path: FND-01 â†’ FND-02/FND-03 â†’ test/contracts/roles â†’ collection and identity slices â†’ import/save/library â†’ transactional attempts â†’ player/results â†’ progress/deletion â†’ integrated quality and release. Follow each card's exact dependencies rather than treating this shorthand as the full graph.
+Recommended main path: FND-01 → FND-02/FND-03 → test/contracts/roles → collection and identity slices → import/save/library → transactional attempts → player/results → progress/deletion → integrated quality and release. Follow each card's exact dependencies rather than treating this shorthand as the full graph.
 
 Begin these risk checks as soon as their own dependencies are ready:
 
 | Risk | Early work | Final evidence |
 |---|---|---|
 | Restricted roles/RLS fail under actual callers | DB-01, DB-03 | DB-06, QA-01 |
-| Signed queued hook/Gmail cannot meet runtime/plan constraints | MAIL-01â€“MAIL-05; request OPS-01 setup early | OPS-02 |
-| Hash/replay/lock behavior loses or duplicates a result | CON-03, DB-02, ATT-03â€“ATT-04 | ATT-06, PLAY-08 |
+| Signed queued hook/Gmail cannot meet runtime/plan constraints | MAIL-01–MAIL-05; request OPS-01 setup early | OPS-02 |
+| Hash/replay/lock behavior loses or duplicates a result | CON-03, DB-02, ATT-03–ATT-04 | ATT-06, PLAY-08 |
 | Auth-linked exports/restoration are incomplete | OPS-03 after initial schema exists; repeat as schema evolves | OPS-06 |
-| Independent deletion journal is not durable | LIFE-02 local adapter, OPS-04 external receipt | LIFE-04â€“LIFE-05, OPS-06 |
+| Independent deletion journal is not durable | LIFE-02 local adapter, OPS-04 external receipt | LIFE-04–LIFE-05, OPS-06 |
 
 Independent work streams, once prerequisites are ready, include pure import/renderer contracts, UI primitives, identity/email, and backup/journal adapters. Avoid concurrent edits to shared migration/role/hash contracts. This plan does not require spawning multiple agents.
 
@@ -66,993 +66,993 @@ OPS-01 owns the environment inventory: isolated Supabase/Vercel projects where a
 
 Local Supabase, synthetic data, and email capture support development while external setup is pending. An external blocker should not stop unrelated ready code tasks. Record the missing input, affected task IDs, and next action; do not silently replace the confirmed provider, spend money, share production secrets with previews, or reduce retention.
 
-## 3. M0 â€” Foundation, contracts, and database boundaries
+## 3. M0 — Foundation, contracts, and database boundaries
 
-**Read:** ARCHITECTURE Â§1â€“8, Â§14â€“16; TDD Â§2â€“6, Â§11. Scope here is a secure executable foundation, not finished product screens.
+**Read:** ARCHITECTURE §1–8, §14–16; TDD §2–6, §11. Scope here is a secure executable foundation, not finished product screens.
 
-### FND-01 â€” Pin the implementation toolchain
+### FND-01 — Pin the implementation toolchain
 
 - [x] Complete
 
-**Owner:** Codex Â· **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** None
+**Kind:** CODE · **Depends on:** None
 
 **Deliver:** Select supported Node.js/Next.js/React/TypeScript and the baseline libraries, package manager, Supabase CLI/database tooling, and test tools. Check primary release guidance at implementation time; record exact versions, runtime declarations, one lockfile, and justified deviations from proposed defaults.
 
 **Verify:** A reproducible toolchain/bootstrap procedure is documented; no invented version/provider compatibility assumptions or paid requirements are introduced.
 
-### FND-02 â€” Scaffold the application and module layout
+### FND-02 — Scaffold the application and module layout
 
 - [x] Complete
 
-**Owner:** Codex Â· **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** FND-01
+**Kind:** CODE · **Depends on:** FND-01
 
 **Deliver:** Create the Next.js App Router project, strict TypeScript configuration, CSS Modules, feature/server/shared boundaries, and executable lint/typecheck/build commands. Add only directories with real responsibility and retain existing design artifacts.
 
 **Verify:** Clean install, typecheck, lint, and production build pass; a simple rendered application route works; privileged modules cannot be imported into browser code.
 
-### FND-03 â€” Establish isolated hosted Supabase development and test data
+### FND-03 — Establish isolated hosted Supabase development and test data
 
 - [x] Complete
 
-**Owner:** Codex Â· **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** FND-01
+**Kind:** CODE · **Depends on:** FND-01
 
 **Deliver (owner-approved ADR 0001):** Add isolated hosted Supabase configuration, safe ordered migration commands, and synthetic two-owner verified/unverified account fixtures. Obtain test tokens without outbound email. Document the local app lifecycle and disposable fixture cleanup without production data, SMTP, Docker, or destructive hosted resets.
 
 **Verify:** Application storage can be recreated transactionally, migrations are repeatable, and disposable Auth identities/tokens are obtained reproducibly without sending email. Actual deployed email remains an M1/M5 gate.
 
-### FND-04 â€” Install meaningful test harnesses
+### FND-04 — Install meaningful test harnesses
 
 - [x] Complete
 
-**Owner:** Codex Â· **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** FND-02, FND-03
+**Kind:** CODE · **Depends on:** FND-02, FND-03
 
 **Deliver:** Configure Vitest, real PostgreSQL tests with JWT/role fixtures and separate concurrent connections, and Playwright against the local app. Add synthetic fixture helpers and executable test commands.
 
 **Verify:** A pure-rule test, real database role assertion, and rendered-route browser smoke check execute successfully; failure produces a nonzero result rather than a placeholder pass.
 
-### FND-05 â€” Add validated configuration and Supabase client boundaries
+### FND-05 — Add validated configuration and Supabase client boundaries
 
 - [x] Complete
 
-**Owner:** Codex Â· **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** FND-02, FND-03
+**Kind:** CODE · **Depends on:** FND-02, FND-03
 
 **Deliver:** Add placeholder-only `.env.example`, validated environment readers, browser/SSR caller client factories, and a separately restricted operational client. Follow the pinned SDK's session integration and explicit public configuration allowlist.
 
 **Verify:** Missing required configuration fails safely; caller JWTs reach learner RPC adapters; no operational credentials enter browser bundles or preview defaults.
 
-### FND-06 â€” Build the shared HTTP/security/error foundation
+### FND-06 — Build the shared HTTP/security/error foundation
 
 - [x] Complete
 
-**Owner:** Codex Â· **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** FND-05
+**Kind:** CODE · **Depends on:** FND-05
 
 **Deliver:** Implement bounded body reading before parsing, request IDs, safe error/status mapping, private/no-store response helpers, origin/CSRF checks for browser mutations, and initial CSP/security headers. Keep raw-body machine-hook handling separate. Add content/token redaction at logging entry points.
 
 **Verify:** Oversized/malformed requests, foreign origins, missing sessions, and safe errors behave as specified; private responses cannot enter shared caches; raw request bodies/secrets are not logged.
 
-### FND-07 â€” Build accessible primitives and public/navigation shells
+### FND-07 — Build accessible primitives and public/navigation shells
 
 - [x] Complete
 
-**Owner:** Codex Â· **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** FND-02
+**Kind:** CODE · **Depends on:** FND-02
 
 **Deliver:** Add semantic form controls, radio groups, dialogs, status/error/focus patterns, responsive layouts, the landing explanation, and navigation shells for Dashboard, Collections, My Quizzes, Progress, Settings, and Create Quiz. Protected shells gain actual authorization in AUTH-01.
 
-**Verify:** Shells work by keyboard at mobile/desktop widths; forms expose labels/errors; landing explains the external AI â†’ import flow without adding built-in generation.
+**Verify:** Shells work by keyboard at mobile/desktop widths; forms expose labels/errors; landing explains the external AI → import flow without adding built-in generation.
 
-### FND-08 â€” Wire baseline CI and developer instructions
+### FND-08 — Wire baseline CI and developer instructions
 
 - [ ] Complete
 
-**Owner:** Codex Â· **State:** IN_PROGRESS Â· Implementation/local checks pass; remote CI acceptance pending. See [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **State:** IN_PROGRESS · Implementation/local checks pass; remote CI acceptance pending. See [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** FND-04, FND-06
+**Kind:** CODE · **Depends on:** FND-04, FND-06
 
 **Deliver:** Add reproducible CI jobs for current lint/type/build/unit/DB/browser checks and a developer README with exact local commands. Pin reviewed CI actions; isolate test secrets. Extend jobs as later suites appear rather than creating permanently skipped gates.
 
 **Verify:** A clean runner executes current checks and reports failures; instructions reproduce local setup. CI does not connect to production or send production email.
 
-### CON-01 â€” Implement the shared import schema and semantic contract
+### CON-01 — Implement the shared import schema and semantic contract
 
 - [x] Complete
 
-**Owner:** Codex Â· **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** FND-04
+**Kind:** CODE · **Depends on:** FND-04
 
 **Deliver:** Compile the existing JSON Schema 2020-12 with Ajv 2020; share pure semantic validation/limits and canonical question types. Enforce zero-based integer indexes, Unicode code-point/UTF-8 bounds, normalized option distinctness, nonblank text, and unknown-field rejection without coercion/default insertion.
 
 **Verify:** Example and positive/negative fixtures cover 1/100/101 questions, 2/6/7 options, every index boundary, Unicode/Bangla, normalization, nesting and byte limits, and bounded stable-path issue output.
 
-### CON-02 â€” Implement strict parsing and reviewable repairs
+### CON-02 — Implement strict parsing and reviewable repairs
 
 - [x] Complete
 
-**Owner:** Codex Â· **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** CON-01
+**Kind:** CODE · **Depends on:** CON-01
 
 **Deliver:** Add token-aware parsing, duplicate-key rejection, source-offset mapping, one outer JSON/empty fence and BOM handling, plus only comment/trailing-comma repairs outside strings. Return original/corrected source and repair report; the UI must explicitly accept repairs before preview.
 
 **Verify:** Strings/code/comment-like content stay unchanged; truncation, single quotes, unquoted names, mixed schemas, missing fields, and residual errors are rejected without guessing answers or invoking AI.
 
-### CON-03 â€” Specify and prove canonical hash parity
+### CON-03 — Specify and prove canonical hash parity
 
 - [x] Complete
 
-**Owner:** Codex Â· **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** CON-01, FND-03
+**Kind:** CODE · **Depends on:** CON-01, FND-03
 
 **Deliver:** Define deterministic content/request/answer serialization and digest rules, optional/blank-field handling, hash versioning, and shared TypeScript/SQL fixtures. Exclude generated IDs/metadata from content hashes; preserve question/option order and wording.
 
 **Verify:** TypeScript and PostgreSQL produce identical digests; object key ordering is irrelevant, array order is significant, unchanged content is stable, and behavior-changing request fields cause conflicts.
 
-### CON-04 â€” Implement the single restricted Markdown renderer
+### CON-04 — Implement the single restricted Markdown renderer
 
 - [x] Complete
 
-**Owner:** Codex Â· **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** FND-07, FND-04
+**Kind:** CODE · **Depends on:** FND-07, FND-04
 
 **Deliver:** Build the shared renderer for preview/editor/player/review with emphasis, lists, inline/fenced code, paragraphs and line breaks. Disable raw HTML, images/media, active links, remote fetches, and executable/custom plugins; show neutral missing-explanation text.
 
 **Verify:** Malicious markup remains safe/readable, code never runs, no remote asset is fetched, and Bangla/code indentation and rendering parity are preserved.
 
-### DB-01 â€” Establish roles, profiles, trusted Auth sync, and the account gate
+### DB-01 — Establish roles, profiles, trusted Auth sync, and the account gate
 
 - [x] Complete
 
-**Owner:** Codex Â· **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** FND-03, FND-04
+**Kind:** CODE · **Depends on:** FND-03, FND-04
 
 **Deliver:** Migrate `app_private`, constrained NOLOGIN learner-RPC role, restrictive default grants, forced RLS, profile/account state, idempotent trusted Auth timestamp synchronization, and nonrecursive profile policies. Define/test shared normal-write and exclusive deletion account locks.
 
 **Verify:** Real anonymous/verified/unverified/deleting callers behave correctly; direct private-table access is denied; users cannot self-verify; original registration timestamps survive repair.
 
-### DB-02 â€” Add operation locks, deduplication, and atomic throttles
+### DB-02 — Add operation locks, deduplication, and atomic throttles
 
 - [x] Complete
 
-**Owner:** Codex Â· **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** DB-01, CON-03
+**Kind:** CODE · **Depends on:** DB-01, CON-03
 
-**Deliver:** Implement restricted helpers/tables for persistent create/start keys, 24-hour edit/delete retries, payload hashes, atomic rate buckets, and the profile â†’ ordered collections â†’ quiz â†’ attempt â†’ answers lock protocol. Define replay-before-mutable-precondition behavior after current authorization/availability checks.
+**Deliver:** Implement restricted helpers/tables for persistent create/start keys, 24-hour edit/delete retries, payload hashes, atomic rate buckets, and the profile → ordered collections → quiz → attempt → answers lock protocol. Define replay-before-mutable-precondition behavior after current authorization/availability checks.
 
 **Verify:** Matching concurrent requests deduplicate, changed payloads conflict, multiple connections share throttles, and account deletion excludes normal writes without lock-order inversion.
 
-### DB-03 â€” Migrate collection, quiz, and immutable-version storage
+### DB-03 — Migrate collection, quiz, and immutable-version storage
 
 - [x] Complete
 
-**Owner:** Codex Â· **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** DB-02, CON-01
+**Kind:** CODE · **Depends on:** DB-02, CON-01
 
 **Deliver:** Add collection/quiz/version tables, owner-composite FKs, deferred current-version pointer, revisions/create hashes, immutable-version protection, canonical SQL content validation, and bounded-list indexes. Generated question IDs are unique within each saved version.
 
 **Verify:** Foreign-owner references fail through constraints and invalid canonical content fails the SQL validation helper; content cannot be updated; a quiz and its first version insert atomically; fresh/reset and upgrade migrations work. QUIZ-01 later proves these checks through the exposed mutation.
 
-### DB-04 â€” Migrate attempts, answers, and first-party events
+### DB-04 — Migrate attempts, answers, and first-party events
 
 - [x] Complete
 
-**Owner:** Codex Â· **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** DB-03
+**Kind:** CODE · **Depends on:** DB-03
 
 **Deliver:** Add pinned attempts, answer rows, lifecycle/mode/count constraints, start/submission hashes, title/scoring snapshots, event allowlists/deduplication, and history/expiry indexes. Add function/trigger checks for JSONB question membership and option bounds.
 
 **Verify:** A pinned version belongs to the same quiz/owner; invalid question references/indexes/counts fail; checked/final rows have enforceable server-write boundaries; events cannot carry arbitrary content.
 
-### DB-05 â€” Migrate durable operational storage
+### DB-05 — Migrate durable operational storage
 
 - [x] Complete
 
-**Owner:** Codex Â· **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **Evidence:** Implemented and verified 2026-11-17; see task-specific commands/results in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** DB-02
+**Kind:** CODE · **Depends on:** DB-02
 
 **Deliver:** Add encrypted email outbox, maintenance jobs, deletion ledger, operational status, state/lease/expiry fields, and due-work indexes with narrow operational grants. Keep outbox independent of an Auth-user FK; keep purge jobs viable after identity/content removal.
 
 **Verify:** Learners cannot read operational payloads or claim jobs; leases and uniqueness are constrained; pending Auth transaction visibility cannot block durable enqueue through an FK.
 
-### DB-06 â€” Prove database isolation and migration reproducibility
+### DB-06 — Prove database isolation and migration reproducibility
 
 - [ ] Complete
 
-**Owner:** Codex Â· **State:** IN_PROGRESS Â· Implementation/local checks pass; remote CI acceptance pending. See [PROGRESS.md](./PROGRESS.md).
+**Owner:** Codex · **State:** IN_PROGRESS · Implementation/local checks pass; remote CI acceptance pending. See [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** VERIFY Â· **Depends on:** DB-03, DB-04, DB-05, FND-08
+**Kind:** VERIFY · **Depends on:** DB-03, DB-04, DB-05, FND-08
 
 **Deliver:** Add a reusable two-owner/direct-RPC suite and grant/function inventory; generate database types for typed adapters. Test fresh database creation and upgrade fixtures in CI.
 
 **Verify:** Every exposed function/signature has intentional execute grants/search path; private tables and answer keys are inaccessible through unintended routes; cross-owner read/write/reference attacks fail under real roles.
 
-## 4. M1 â€” Identity, email, and collections
+## 4. M1 — Identity, email, and collections
 
-**Read:** PRD FR-ACC/FR-COL/FR-SET; TDD Â§3, Â§6, Â§10; ARCHITECTURE Â§9, Â§12. Local capture proves application behavior; OPS-02 separately proves deployed Gmail delivery.
+**Read:** PRD FR-ACC/FR-COL/FR-SET; TDD §3, §6, §10; ARCHITECTURE §9, §12. Local capture proves application behavior; OPS-02 separately proves deployed Gmail delivery.
 
-### AUTH-01 â€” Add verified server identity and `/me`
+### AUTH-01 — Add verified server identity and `/me`
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17, including real hosted Auth-to-hook-to-capture journeys; see [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** DB-01, FND-06
+**Kind:** CODE · **Depends on:** DB-01, FND-06
 
 **Deliver:** Implement authoritative SSR identity/profile resolution, protected services/pages, trusted missing-profile repair, and `GET /api/v1/me`. Preserve the learner JWT and active/verified gate at every entry point rather than relying on layouts alone.
 
 **Verify:** Anonymous, expired, unverified, deleting, and verified cases return the correct safe states; forged cookie claims cannot authorize content access.
 
-### AUTH-02 â€” Implement signup and sign-in screens
+### AUTH-02 — Implement signup and sign-in screens
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17, including real hosted Auth-to-hook-to-capture journeys; see [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** AUTH-01, FND-07
+**Kind:** CODE · **Depends on:** AUTH-01, FND-07
 
 **Deliver:** Add accessible email/password signup/sign-in, verification-required guidance, resend cooldown/retry states, and provider-supported bot-protection integration points. Use Supabase credentials/tokens without custom password storage or an account ceiling.
 
 **Verify:** Local accounts can register/sign in; unverified users cannot study; errors preserve useful inputs without leaking another account's details. Production bot settings are verified in OPS-01/QA-01.
 
-### AUTH-03 â€” Implement token landing, verification, and callbacks
+### AUTH-03 — Implement token landing, verification, and callbacks
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17, including real hosted Auth-to-hook-to-capture journeys; see [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** AUTH-02
+**Kind:** CODE · **Depends on:** AUTH-02
 
 **Deliver:** Add approved-origin/path callbacks and explicit Continue before consuming signup/recovery tokens. Establish the supported SSR session, fixed redirects, no-referrer/token-query redaction, and expired/reused-link guidance.
 
 **Verify:** Local captured tokens verify once; unapproved redirect destinations fail; landing GET/link scanning does not consume tokens automatically; token pages load no third-party scripts.
 
-### AUTH-04 â€” Implement sign-out, session expiry, and account invalidation
+### AUTH-04 — Implement sign-out, session expiry, and account invalidation
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17, including real hosted Auth-to-hook-to-capture journeys; see [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** AUTH-03
+**Kind:** CODE · **Depends on:** AUTH-03
 
 **Deliver:** Add sign-out cleanup/invalidation hooks for private state and same-origin tabs, session refresh integration, and same-origin reauthentication flow for pending actions. Establish account-scoped draft/cache invalidation interfaces consumed by IMP-04 and PLAY-06.
 
 **Verify:** Expired sessions cannot write; sign-out/account change removes reachable private state across tabs; reauthentication never transfers a pending action to a different account.
 
-### AUTH-05 â€” Implement password recovery and reset
+### AUTH-05 — Implement password recovery and reset
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17, including real hosted Auth-to-hook-to-capture journeys; see [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** AUTH-03, AUTH-04
+**Kind:** CODE · **Depends on:** AUTH-03, AUTH-04
 
 **Deliver:** Add generic recovery requests, fresh-link/resend guidance, and password reset after Supabase token verification. Keep callback destinations configured and ordinary study access gated during account recovery.
 
 **Verify:** Existing/nonexisting-address responses are non-enumerating; valid reset works in capture tests; expired/reused tokens fail safely; passwords/tokens never reach application logs or drafts.
 
-### AUTH-06 â€” Connect authenticated workspace and settings shells
+### AUTH-06 — Connect authenticated workspace and settings shells
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17, including real hosted Auth-to-hook-to-capture journeys; see [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** AUTH-01, AUTH-04, FND-07
+**Kind:** CODE · **Depends on:** AUTH-01, AUTH-04, FND-07
 
 **Deliver:** Wire authenticated navigation, initial dashboard/settings/account details, empty-state create actions, sign-out and recovery controls. Show persisted profile context without trusting client-supplied account identity; populate actual metrics later in PROG-02.
 
 **Verify:** Verified users reach the workspace on a fresh browser session, unverified/signed-out users cannot, and navigation/settings are keyboard/mobile usable with no cached previous-owner data.
 
-### AUTH-07 â€” Add recent-reauthentication proof for deletion
+### AUTH-07 — Add recent-reauthentication proof for deletion
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17, including real hosted Auth-to-hook-to-capture journeys; see [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** AUTH-05
+**Kind:** CODE · **Depends on:** AUTH-05
 
 **Deliver:** Define the supported reauthentication proof, validity window, and server verification helper for account deletion. Add accessible reauthentication UI and explicit consequence/confirmation contract without implementing the purge yet.
 
 **Verify:** Fresh valid proof succeeds for the current owner; stale, forged, missing, and another-account proof fail; a client boolean or timestamp is insufficient.
 
-### MAIL-01 â€” Implement encrypted outbox enqueue and templates
+### MAIL-01 — Implement encrypted outbox enqueue and templates
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17, including real hosted Auth-to-hook-to-capture journeys; see [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** DB-05, CON-03, FND-05
+**Kind:** CODE · **Depends on:** DB-05, CON-03, FND-05
 
 **Deliver:** Add authenticated encryption/key IDs, escaped signup/recovery templates, configured callback construction, event-ID/digest deduplication, and durable enqueue adapters. Never require an uncommitted Auth row or accept arbitrary recipients/body instructions from browser input.
 
 **Verify:** Same event/same payload deduplicates, changed replay conflicts, enqueue failure is visible, stored payload is encrypted, and keys/token content are absent from logs.
 
-### MAIL-02 â€” Implement the signed Supabase Auth email hook
+### MAIL-02 — Implement the signed Supabase Auth email hook
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17, including real hosted Auth-to-hook-to-capture journeys; see [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** MAIL-01, AUTH-03
+**Kind:** CODE · **Depends on:** MAIL-01, AUTH-03
 
 **Deliver:** Add `POST /api/internal/auth-email`, raw-byte signature/timestamp verification, actual provider-action mapping to the allowlist, replay handling, body bounds, and commit-before-success behavior. Keep SMTP out of the hook runtime.
 
 **Verify:** Forged/stale/unsupported/replayed-mismatched events are rejected; authentic events commit exactly one queue record; failed enqueue never returns success and no unawaited background send occurs.
 
-### MAIL-03 â€” Implement leased Nodemailer delivery
+### MAIL-03 — Implement leased Nodemailer delivery
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17, including real hosted Auth-to-hook-to-capture journeys; see [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** MAIL-01, FND-06
+**Kind:** CODE · **Depends on:** MAIL-01, FND-06
 
 **Deliver:** Build the transport adapter and machine-authenticated email worker with atomic leases, bounded batches/concurrency, send deadlines, and SMTP outcome persistence. Use the same message ID/token on retry; separate SMTP acceptance from inbox delivery.
 
 **Verify:** Local SMTP capture receives escaped messages; competing workers cannot own the same live lease; transient failure/crash can retry without corrupting state. Do not claim exactly-once email.
 
-### MAIL-04 â€” Add email eligibility, retries, budgets, and scheduler setup
+### MAIL-04 — Add email eligibility, retries, budgets, and scheduler setup
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17, including real hosted Auth-to-hook-to-capture journeys; see [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** MAIL-03
+**Kind:** CODE · **Depends on:** MAIL-03
 
 **Deliver:** Apply TDD retry/lease/token deadlines, Auth-commit visibility checks, deletion/obsolete-action cancellation, provider-aware rolling budgets, backlog bounds, and payload erasure. Add versioned scheduler/Vault configuration instructions without embedding secrets.
 
 **Verify:** Uncommitted users are retried appropriately; expired/near-expiry/obsolete tokens are not sent; success/cancellation/expiry erases payload; stale workers cannot finalize another lease; budgets return recoverable states.
 
-### MAIL-05 â€” Prove local Auth-to-queue delivery and failure recovery
+### MAIL-05 — Prove local Auth-to-queue delivery and failure recovery
 
 - [ ] Complete
 
 **Owner:** Codex | **State:** IN_PROGRESS | Real hosted signup/resend/recovery and local fault suites pass. Remaining acceptance: FND-08 actual GitHub CI runner (repository/remote not configured). See [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** VERIFY Â· **Depends on:** MAIL-02, MAIL-04, AUTH-05, FND-08
+**Kind:** VERIFY · **Depends on:** MAIL-02, MAIL-04, AUTH-05, FND-08
 
 **Deliver:** Wire local hook/worker scheduling and add integration fixtures for signup/resend/recovery, duplicate hooks, enqueue failure, accepted-send crash, expired leases, and payload cleanup. Document local versus real-provider evidence.
 
 **Verify:** Local token journeys work through the custom hook/queue/capture path; faults remain retryable and bounded; hook latency excludes SMTP. Extend CI with the meaningful suite.
 
-### COL-01 â€” Implement collection create/edit operations
+### COL-01 — Implement collection create/edit operations
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17, including real hosted Auth-to-hook-to-capture journeys; see [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** DB-03, AUTH-01
+**Kind:** CODE · **Depends on:** DB-03, AUTH-01
 
 **Deliver:** Add restricted create/patch RPCs, service/adapters, and API handlers with name/description limits, persistent create keys, revision conflicts, retries, ownership, and account locks. Permit duplicate names.
 
 **Verify:** Invalid/blank/oversized input fails; cross-owner writes fail directly and over HTTP; identical creates replay and stale/different-key-payload edits conflict without overwriting data.
 
-### COL-02 â€” Implement collection list/detail projections
+### COL-02 — Implement collection list/detail projections
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17, including real hosted Auth-to-hook-to-capture journeys; see [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** COL-01
+**Kind:** CODE · **Depends on:** COL-01
 
 **Deliver:** Add owner-scoped paginated collection summaries and the server service needed by collection detail, stable cursors, quiz counts, and no-answer-key projections. Coverage is connected in PROG-03.
 
 **Verify:** Paging is bounded/deterministic; unknown and other-owner IDs are indistinguishable; counts reflect current membership without loading full question JSON.
 
-### COL-03 â€” Build collection list/detail and create/edit UI
+### COL-03 — Build collection list/detail and create/edit UI
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17, including real hosted Auth-to-hook-to-capture journeys; see [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** COL-01, COL-02, AUTH-06
+**Kind:** CODE · **Depends on:** COL-01, COL-02, AUTH-06
 
 **Deliver:** Connect collection forms/list/detail, descriptions/counts, create-quiz actions, empty states, and stale-edit reload/copy guidance to the real services. Retain form changes after failures.
 
-**Verify:** Keyboard/mobile create â†’ list â†’ detail â†’ rename works; successful writes are reflected; conflicts and network errors preserve useful input.
+**Verify:** Keyboard/mobile create → list → detail → rename works; successful writes are reflected; conflicts and network errors preserve useful input.
 
-### COL-04 â€” Implement safe empty-collection deletion
+### COL-04 — Implement safe empty-collection deletion
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17, including real hosted Auth-to-hook-to-capture journeys; see [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** COL-03, DB-02
+**Kind:** CODE · **Depends on:** COL-03, DB-02
 
 **Deliver:** Add confirmed revision/key deletion through RPC/API/UI with the shared membership lock and FK guard. Return `COLLECTION_NOT_EMPTY` or `DELETION_PENDING` appropriately; never cascade through quizzes.
 
 **Verify:** Empty deletion returns bodyless `204`; duplicate retries are safe; concurrent create/move cannot bypass emptiness; a deleting-but-unpurged quiz still blocks removal.
 
-## 5. M2 â€” Import, authoring, and library
+## 5. M2 — Import, authoring, and library
 
-**Read:** PRD FR-IMP/FR-QUIZ; TDD Â§4â€“6; ARCHITECTURE Â§7â€“8. Reuse CON validators/renderer/hash rules; the UI never certifies that its own content is valid.
+**Read:** PRD FR-IMP/FR-QUIZ; TDD §4–6; ARCHITECTURE §7–8. Reuse CON validators/renderer/hash rules; the UI never certifies that its own content is valid.
 
-### IMP-01 â€” Build the copyable prompt and example experience
+### IMP-01 — Build the copyable prompt and example experience
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M2 commands, migrations and acceptance evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** CON-01, FND-07
+**Kind:** CODE · **Depends on:** CON-01, FND-07
 
 **Deliver:** Add topic/difficulty/question-count controls, the TDD-compatible prompt, worked JSON example, clipboard/fallback behavior, and the brief AI-answer accuracy reminder. Keep controls within the schema limits.
 
 **Verify:** Generated prompt/example consistently use zero-based indexes and supported fields; copy/fallback works by keyboard; no AI connection or content upload occurs.
 
-### IMP-02 â€” Build paste, validation, and repair-review UI
+### IMP-02 — Build paste, validation, and repair-review UI
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M2 commands, migrations and acceptance evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** CON-02, FND-07
+**Kind:** CODE · **Depends on:** CON-02, FND-07
 
 **Deliver:** Add bounded paste/source editing, original/corrected-source views, explicit repair acceptance, stable actionable errors with source positions and issue totals, and revalidation on changes. Keep invalid content available for correction.
 
 **Verify:** A fenced import is usable; allowlisted repairs require review; malformed/oversized/duplicate-key input cannot reach preview; strings and original source remain intact.
 
-### IMP-03 â€” Build reusable structured question editing and preview
+### IMP-03 — Build reusable structured question editing and preview
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M2 commands, migrations and acceptance evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** IMP-02, CON-04
+**Kind:** CODE · **Depends on:** IMP-02, CON-04
 
 **Deliver:** Show every question/option/key/explanation in preview and allow corrections using temporary editor IDs. Preserve ordering and correct-option identity deliberately on removals/reordering; require replacement when the correct option is removed.
 
 **Verify:** Preview matches canonical content; editing cannot silently change the key; all content uses the shared safe renderer; missing explanations remain valid and readable.
 
-### IMP-04 â€” Add bounded account-scoped authoring drafts
+### IMP-04 — Add bounded account-scoped authoring drafts
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M2 commands, migrations and acceptance evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** IMP-03, AUTH-04
+**Kind:** CODE · **Depends on:** IMP-03, AUTH-04
 
 **Deliver:** Add shared safe tab-storage primitives and import/editor envelopes with storage version, owner, source, accepted repair state, and draft fields. Handle quota/unavailable/malformed storage, explicit discard, sign-out/account invalidation, and unsaved-navigation warnings.
 
 **Verify:** Same-tab refresh restores an eligible draft; another account cannot inherit it; storage failures retain in-memory work with clear recovery limits. Imported source stays private and no auth/operational secrets are stored.
 
-### QUIZ-01 â€” Implement atomic quiz creation and save API
+### QUIZ-01 — Implement atomic quiz creation and save API
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M2 commands, migrations and acceptance evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** DB-04, COL-01, CON-03, AUTH-01
+**Kind:** CODE · **Depends on:** DB-04, COL-01, CON-03, AUTH-01
 
 **Deliver:** Add canonical save envelope validation and the create RPC/service/API. Atomically create quiz, fresh-ID version, collection membership/current pointer, persistent key/hash, and authoritative save event with optional import-session attribution.
 
 **Verify:** Invalid/foreign content fails even via direct RPC; a failed transaction leaves no partial quiz/version/event; identical retry returns the original resource and changed payload conflicts.
 
-### QUIZ-02 â€” Implement library/detail/editor read contracts
+### QUIZ-02 — Implement library/detail/editor read contracts
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M2 commands, migrations and acceptance evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** QUIZ-01
+**Kind:** CODE · **Depends on:** QUIZ-01
 
 **Deliver:** Add paginated owned quiz summaries, optional collection filtering, detail/current version metadata/recent attempt information, and separate owner-only editor content. Project safe fields positively and gate all paths on active quiz status.
 
 **Verify:** Summary/detail responses contain no keys; editor does intentionally; pagination is stable and bounded; another owner/deleting quiz is unavailable on every read path.
 
-### QUIZ-03 â€” Implement rename, metadata edits, and moves
+### QUIZ-03 — Implement rename, metadata edits, and moves
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M2 commands, migrations and acceptance evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** QUIZ-02, COL-04
+**Kind:** CODE · **Depends on:** QUIZ-02, COL-04
 
 **Deliver:** Add revision/key-aware metadata patch services/RPC/API, same-owner destination checks, ordered old/new collection locks, relationship revalidation after locking, and clear conflicts. Metadata changes do not create versions or alter title snapshots.
 
 **Verify:** Moves retain attempts/versions; foreign destinations fail; competing edits conflict; move-vs-empty-delete is safe; lost-response retries resolve before stale mutable preconditions.
 
-### QUIZ-04 â€” Implement immutable content-version saves
+### QUIZ-04 — Implement immutable content-version saves
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M2 commands, migrations and acceptance evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** QUIZ-03, CON-03
+**Kind:** CODE · **Depends on:** QUIZ-03, CON-03
 
 **Deliver:** Add content-version RPC/API with expected revision/base version, canonical validation/hash comparison, fresh per-version question IDs, and atomic version number/pointer/revision changes. An identical content save is a genuine no-op.
 
 **Verify:** Concurrent stale saves cannot overwrite; old versions remain untouched; metadata/generated IDs do not affect content equality; rollback never leaves a dangling pointer or orphan version.
 
-### QUIZ-05 â€” Build My Quizzes and quiz-detail screens
+### QUIZ-05 — Build My Quizzes and quiz-detail screens
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M2 commands, migrations and acceptance evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** QUIZ-02, COL-03, AUTH-06
+**Kind:** CODE · **Depends on:** QUIZ-02, COL-03, AUTH-06
 
 **Deliver:** Connect library/collection quiz listings, detail summaries, management navigation, empty states, paging, and version-aware Practice/Exam entry controls. PLAY-02 connects the actual start action.
 
 **Verify:** Saved quizzes appear immediately in the chosen collection and overall library; summaries show title/count/available recent activity; no full keys are fetched for list/detail rendering.
 
-### QUIZ-06 â€” Connect the saved-quiz editor and metadata UI
+### QUIZ-06 — Connect the saved-quiz editor and metadata UI
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M2 commands, migrations and acceptance evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** QUIZ-03, QUIZ-04, IMP-03, IMP-04, QUIZ-05
+**Kind:** CODE · **Depends on:** QUIZ-03, QUIZ-04, IMP-03, IMP-04, QUIZ-05
 
 **Deliver:** Reuse the structured editor/renderer for persisted quizzes, rename/move controls, content saves, revision/version tracking, draft retention, and conflict reload/copy paths. Refresh the relevant private views only after confirmed success.
 
 **Verify:** Metadata-only changes keep the version; content edits create a new one; conflicts/network errors retain edits; correct-option mapping stays accurate.
 
-### QUIZ-07 â€” Prove authoring/version isolation and retry behavior
+### QUIZ-07 — Prove authoring/version isolation and retry behavior
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M2 commands, migrations and acceptance evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** VERIFY Â· **Depends on:** QUIZ-04, QUIZ-06, DB-06
+**Kind:** VERIFY · **Depends on:** QUIZ-04, QUIZ-06, DB-06
 
 **Deliver:** Add integration/concurrent-edit coverage using synthetic pinned-attempt fixtures: rename/move, key correction, identical-content save, cross-owner references, and lost save responses.
 
 **Verify:** Old pinned questions/title/key remain unchanged while future starts can use the revised version; stale saves conflict; matching creates/edits do not duplicate versions/events. Full player history evidence follows in PLAY-08.
 
-### IMP-05 â€” Connect the full import-to-library save journey
+### IMP-05 — Connect the full import-to-library save journey
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M2 commands, migrations and acceptance evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** IMP-01, IMP-03, IMP-04, QUIZ-01, QUIZ-05, COL-03
+**Kind:** CODE · **Depends on:** IMP-01, IMP-03, IMP-04, QUIZ-01, QUIZ-05, COL-03
 
 **Deliver:** Add required title/collection selection, approved canonical save submission, stable retry keys, save pending/error states, and success navigation. Retain work when a collection must first be created or save outcome is uncertain.
 
-**Verify:** Prompt â†’ paste â†’ repair review â†’ corrections â†’ preview â†’ save reaches the real library with matching order/key; failed saves preserve the draft and never claim success.
+**Verify:** Prompt → paste → repair review → corrections → preview → save reaches the real library with matching order/key; failed saves preserve the draft and never claim success.
 
-### IMP-06 â€” Add content-free import-session measurement
+### IMP-06 — Add content-free import-session measurement
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M2 commands, migrations and acceptance evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** IMP-02, QUIZ-01, AUTH-01
+**Kind:** CODE · **Depends on:** IMP-02, QUIZ-01, AUTH-01
 
 **Deliver:** Add best-effort `POST /activity/import-started`, account-scoped deduplicated import-session UUIDs with 30-minute inactivity rotation, and successful-save attribution. Allowlist event attributes and use authoritative server times/save events.
 
 **Verify:** Lost/duplicate client events do not affect saving or double-count operations; raw source, questions, answers, and keys never enter telemetry; account switches reset session attribution.
 
-### IMP-07 â€” Verify the complete creation milestone
+### IMP-07 — Verify the complete creation milestone
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M2 commands, migrations and acceptance evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** VERIFY Â· **Depends on:** IMP-05, IMP-06, QUIZ-07
+**Kind:** VERIFY · **Depends on:** IMP-05, IMP-06, QUIZ-07
 
 **Deliver:** Add browser journeys for valid/fenced/repaired/invalid imports, Unicode/code rendering, corrections, missing explanations, payload boundaries, save retries, editor conflicts, and storage failure.
 
 **Verify:** All creation acceptance criteria pass through real local services; no external AI or imported remote asset is contacted; schema/example/prompt remain aligned; integrate the stable journeys into CI.
 
-## 6. M3 â€” Attempts, player, and results
+## 6. M3 — Attempts, player, and results
 
-**Read:** PRD FR-PLAY/FR-PRAC/FR-EXAM/FR-RES; TDD Â§6â€“8; ARCHITECTURE Â§5, Â§7, Â§10. Disabled buttons are UX, not the concurrency mechanism.
+**Read:** PRD FR-PLAY/FR-PRAC/FR-EXAM/FR-RES; TDD §6–8; ARCHITECTURE §5, §7, §10. Disabled buttons are UX, not the concurrency mechanism.
 
-### ATT-01 â€” Implement pinned attempt start
+### ATT-01 — Implement pinned attempt start
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M3 transactions, migrations and desktop/mobile evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** QUIZ-04, DB-04, AUTH-01
+**Kind:** CODE · **Depends on:** QUIZ-04, DB-04, AUTH-01
 
 **Deliver:** Define disclosure-specific attempt DTOs and start RPC/service/API with mode, expected version, persistent start key/hash, title snapshot, server timestamps/24-hour unfinished expiry, and one transactional start event.
 
 **Verify:** A stale new start returns `QUIZ_UPDATED`; matching retries return the existing pinned attempt even after a later edit; changed key payload conflicts; start returns no keys/explanations.
 
-### ATT-02 â€” Implement authoritative safe attempt reads
+### ATT-02 — Implement authoritative safe attempt reads
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M3 transactions, migrations and desktop/mobile evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** ATT-01
+**Kind:** CODE · **Depends on:** ATT-01
 
 **Deliver:** Add owner-scoped attempt read RPC/API for safe in-progress questions plus permitted checked Practice state, or completed summary. Resolve active quiz/account and the pinned version, not the current version.
 
 **Verify:** Unreviewed questions expose only ID/position/text/options; Exam has no feedback fields; expired owned attempts return the defined expiry state; unauthorized/unavailable content is hidden.
 
-### ATT-03 â€” Implement atomic Practice check and lock
+### ATT-03 — Implement atomic Practice check and lock
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M3 transactions, migrations and desktop/mobile evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** ATT-02
+**Kind:** CODE · **Depends on:** ATT-02
 
 **Deliver:** Add Practice-only check RPC/API with attempt locking, pinned question/index validation, same-choice replay, changed-choice `ANSWER_LOCKED`, persisted correctness/time, and commit-before-feedback behavior.
 
 **Verify:** Exam/expired/completed/ineligible checks fail; concurrent checks establish one authoritative choice; repeated same check returns stable feedback; a failed check does not create a phantom lock.
 
-### ATT-04 â€” Implement atomic final submission and scoring
+### ATT-04 — Implement atomic final submission and scoring
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M3 transactions, migrations and desktop/mobile evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** ATT-03, CON-03
+**Kind:** CODE · **Depends on:** ATT-03, CON-03
 
 **Deliver:** Validate exactly one answer per pinned question with explicit nulls, canonical answer hashes, checked-choice reconciliation, unanswered confirmation, and one transaction for final answers/counts/status/scoring version/time/completion event. Score selected unchecked Practice choices normally.
 
 **Verify:** Invalid/duplicate/missing/foreign IDs/indexes fail; counts sum to total; incomplete work rolls back; identical completed retries work beyond unfinished expiry; changed retries conflict; no client score is accepted.
 
-### ATT-05 â€” Implement completed results and quiz-history reads
+### ATT-05 — Implement completed results and quiz-history reads
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M3 transactions, migrations and desktop/mobile evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** ATT-04
+**Kind:** CODE · **Depends on:** ATT-04
 
 **Deliver:** Add results/history RPC/services/APIs with full pinned review, selections, persisted counts/title/mode/date/scoring version, stable pagination, and explicit not-completed behavior. Derive percentages from stored integers without rescoring.
 
 **Verify:** Pre-completion review is denied; an edited/renamed quiz cannot change old review/outcomes; history contains only completed eligible attempts across modes/versions; no cross-owner or deleting-quiz disclosure occurs.
 
-### ATT-06 â€” Prove attempt concurrency, rollback, and replay
+### ATT-06 — Prove attempt concurrency, rollback, and replay
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M3 transactions, migrations and desktop/mobile evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** VERIFY Â· **Depends on:** ATT-05, DB-06
+**Kind:** VERIFY · **Depends on:** ATT-05, DB-06
 
 **Deliver:** Add separate-connection tests for same/different check races, check-vs-submit, same/different submits, response loss after commit, rollback before commit, expiry, version edits, event deduplication, and start replay after editing.
 
 **Verify:** There is one final result/completion event, checked choices cannot be overwritten, counts/keys remain pinned, and valid repeated submissions remain retrievable after 24 hours. Add the suite to CI.
 
-### PLAY-01 â€” Build the local player reducer and navigation shell
+### PLAY-01 — Build the local player reducer and navigation shell
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M3 transactions, migrations and desktop/mobile evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** ATT-02, CON-04, FND-07
+**Kind:** CODE · **Depends on:** ATT-02, CON-04, FND-07
 
 **Deliver:** Add ordered question rendering, single-option selection, previous/next/jump navigation, answer-status/current-total indicators, and explicit local per-question state. Keep safe questions separate from allowed checked feedback.
 
 **Verify:** Selections survive navigation; null/unanswered remains explicit; keyboard/focus behavior is usable; reducer tests cover selection/navigation without relying on client answer keys.
 
-### PLAY-02 â€” Connect mode selection and start conflicts
+### PLAY-02 — Connect mode selection and start conflicts
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M3 transactions, migrations and desktop/mobile evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** PLAY-01, ATT-01, QUIZ-05
+**Kind:** CODE · **Depends on:** PLAY-01, ATT-01, QUIZ-05
 
 **Deliver:** Wire quiz-detail Practice/Exam controls to new attempt starts, reuse the pending start key on retries, and show `QUIZ_UPDATED` guidance before starting unexpected content. Explain unfinished-work limits without presenting a timed exam.
 
 **Verify:** Each deliberate retake gets a new attempt/key; a lost start response does not create duplicates; the player opens the actual pinned version/mode.
 
-### PLAY-03 â€” Connect Practice checks and feedback
+### PLAY-03 — Connect Practice checks and feedback
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M3 transactions, migrations and desktop/mobile evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** PLAY-02, ATT-03
+**Kind:** CODE · **Depends on:** PLAY-02, ATT-03
 
 **Deliver:** Add Check Answer, pending/retry states, committed correctness/key/explanation feedback, locked-choice display, and stale-tab reconciliation. Keep unchecked selected questions editable and feedback hidden before a successful check.
 
 **Verify:** Same/different-choice retries follow server state; failed checks retain the choice without falsely showing success; checked state survives navigation and missing explanations have neutral text.
 
-### PLAY-04 â€” Complete the Exam interaction policy
+### PLAY-04 — Complete the Exam interaction policy
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M3 transactions, migrations and desktop/mobile evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** PLAY-02
+**Kind:** CODE · **Depends on:** PLAY-02
 
 **Deliver:** Connect Exam to the shared player while allowing local choice changes until submission and withholding all check/feedback UI. Prevent cosmetic/client mode changes from requesting forbidden server behavior.
 
 **Verify:** Choices can be revised/navigated freely; no `/check` call, key, explanation, correctness flag, or feedback-derived state appears in pre-submit UI or serialized payloads.
 
-### PLAY-05 â€” Connect final submission and uncertain-outcome recovery
+### PLAY-05 — Connect final submission and uncertain-outcome recovery
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M3 transactions, migrations and desktop/mobile evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** PLAY-03, PLAY-04, ATT-04, AUTH-04
+**Kind:** CODE · **Depends on:** PLAY-03, PLAY-04, ATT-04, AUTH-04
 
 **Deliver:** Add unanswered count/confirmation, full ordered submission payload, frozen pending answers, retry/reconciliation, and same-origin reauthentication. Navigate to results only after commit is confirmed by response/retry/read.
 
 **Verify:** Unanswered confirmation can return to the player; selected unchecked Practice choices are scored; response loss cannot cause a different payload to overwrite completion; lock conflicts reconcile explicitly.
 
-### PLAY-06 â€” Add best-effort same-tab player recovery
+### PLAY-06 — Add best-effort same-tab player recovery
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M3 transactions, migrations and desktop/mobile evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** PLAY-05, IMP-04
+**Kind:** CODE · **Depends on:** PLAY-05, IMP-04
 
 **Deliver:** Reuse shared safe storage primitives for versioned owner/attempt/pinned-version envelopes, unchecked choices, position, and frozen pending submit. Fetch authoritative state on refresh, merge server locks first, and clear incompatible/completed/discarded state.
 
 **Verify:** Refresh, completed/expired/deleted attempts, malformed/quota-unavailable storage, account switching, sign-out, and two tabs reconcile correctly; no player answer-key/token cache or cross-device resume feature is added.
 
-### PLAY-07 â€” Build completed summary, full review, and retry
+### PLAY-07 — Build completed summary, full review, and retry
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M3 transactions, migrations and desktop/mobile evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** CODE Â· **Depends on:** PLAY-05, ATT-05
+**Kind:** CODE · **Depends on:** PLAY-05, ATT-05
 
 **Deliver:** Show title snapshot/mode/date/counts/score, every pinned question with chosen/correct option and explanation, and back/retry controls. Retry starts a new attempt against the quiz's current expected version through PLAY-02.
 
 **Verify:** The 2-correct/1-incorrect/2-unanswered example shows 40%; scores format consistently; historical review survives key/title edits; reopening results cannot mutate or rescore them.
 
-### PLAY-08 â€” Verify both complete taking/review journeys
+### PLAY-08 — Verify both complete taking/review journeys
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M3 transactions, migrations and desktop/mobile evidence in [PROGRESS.md](./PROGRESS.md).
 
-**Kind:** VERIFY Â· **Depends on:** PLAY-06, PLAY-07, ATT-06, QUIZ-07
+**Kind:** VERIFY · **Depends on:** PLAY-06, PLAY-07, ATT-06, QUIZ-07
 
 **Deliver:** Add browser journeys for both modes, free navigation, checked/unchecked answers, unanswered completion, refresh/session loss, retry, two tabs, and edits during/after an attempt. Inspect HTML/RSC/network data for premature keys/explanations.
 
 **Verify:** One committed result appears per attempt, historical review stays pinned, separate retakes survive fresh sign-in/device sessions, and failure paths retain/reconcile work without claiming success. Run in CI where deterministic.
 
-## 7. M4 â€” Progress, deletion, and retention
+## 7. M4 — Progress, deletion, and retention
 
-**Read:** PRD FR-PROG/FR-ACC-06/FR-QUIZ-06/FR-SET; TDD Â§9â€“10, Â§12.3; ARCHITECTURE Â§11â€“13. Do not replace transactional source data with client events when calculating learner results.
+**Read:** PRD FR-PROG/FR-ACC-06/FR-QUIZ-06/FR-SET; TDD §9–10, §12.3; ARCHITECTURE §11–13. Do not replace transactional source data with client events when calculating learner results.
 
-### PROG-01 â€” Implement exact summary, recent, and coverage queries
+### PROG-01 — Implement exact summary, recent, and coverage queries
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M4 real-role, worker, production-browser and retention evidence in [PROGRESS.md](./PROGRESS.md) and the [lifecycle runbook](./LIFECYCLE.md).
 
-**Kind:** CODE Â· **Depends on:** ATT-05, COL-02, QUIZ-03
+**Kind:** CODE · **Depends on:** ATT-05, COL-02, QUIZ-03
 
 **Deliver:** Add progress summary/recent/collection-coverage RPC/services/APIs with consistent snapshots, active-quiz filters, exact mean of attempt percentages, stable pagination, and distinct-quiz coverage denominators. Use indexed queries without materialized aggregates initially.
 
 **Verify:** 1/1 plus 1/9 averages to 55.6% displayed; no attempts/empty collection yield null; nonempty unattempted coverage is 0%; moves, edits, and deletion status follow the agreed semantics.
 
-### PROG-02 â€” Connect Dashboard and Progress screens
+### PROG-02 — Connect Dashboard and Progress screens
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M4 real-role, worker, production-browser and retention evidence in [PROGRESS.md](./PROGRESS.md) and the [lifecycle runbook](./LIFECYCLE.md).
 
-**Kind:** CODE Â· **Depends on:** PROG-01, PLAY-07, AUTH-06
+**Kind:** CODE · **Depends on:** PROG-01, PLAY-07, AUTH-06
 
 **Deliver:** Populate counts, average attempt score, recent completed links, and useful empty/loading/error states. Refresh the private projections after confirmed completion, edits/moves, and deletion without shared caching.
 
 **Verify:** New learners get clear next actions; returning learners see persisted results; a failed submit does not fabricate progress; labels do not claim verified subject mastery.
 
-### PROG-03 â€” Connect quiz trends and collection coverage
+### PROG-03 — Connect quiz trends and collection coverage
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M4 real-role, worker, production-browser and retention evidence in [PROGRESS.md](./PROGRESS.md) and the [lifecycle runbook](./LIFECYCLE.md).
 
-**Kind:** CODE Â· **Depends on:** PROG-02, COL-03, QUIZ-05
+**Kind:** CODE · **Depends on:** PROG-02, COL-03, QUIZ-05
 
 **Deliver:** Add chronological per-quiz history/trends with mode/version labels, readable chart/table values, and collection attempted/current counts/coverage. Link historical entries to their pinned review.
 
 **Verify:** One attempt has no fabricated trend; repeated attempts do not inflate distinct-quiz coverage; moving/editing/deleting a quiz has the defined visible effects; keyboard/screen-reader access remains usable.
 
-### PROG-04 â€” Implement minimal cohort measurement reports
+### PROG-04 — Implement minimal cohort measurement reports
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M4 real-role, worker, production-browser and retention evidence in [PROGRESS.md](./PROGRESS.md) and the [lifecycle runbook](./LIFECYCLE.md).
 
-**Kind:** CODE Â· **Depends on:** IMP-06, ATT-05, DB-04
+**Kind:** CODE · **Depends on:** IMP-06, ATT-05, DB-04
 
 **Deliver:** Add restricted SQL/scripts and documentation for weekly active completers, seven-day activation, matched import/attempt completion, week-4 return, and repeat practice. Use original registration time, matured windows, `Asia/Dhaka` reporting weeks, and content-free allowlists.
 
 **Verify:** Synthetic dated cohorts reproduce expected denominators and deduplication; deleted accounts/retained quiz events and 90-day retention are explained; missing import-start events are documented rather than treated as complete data.
 
-### LIFE-01 â€” Build bounded maintenance-job orchestration
+### LIFE-01 — Build bounded maintenance-job orchestration
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M4 real-role, worker, production-browser and retention evidence in [PROGRESS.md](./PROGRESS.md) and the [lifecycle runbook](./LIFECYCLE.md).
 
-**Kind:** CODE Â· **Depends on:** DB-05, FND-06
+**Kind:** CODE · **Depends on:** DB-05, FND-06
 
 **Deliver:** Implement machine-authenticated maintenance route, atomic job claims/leases, bounded resumable steps, retry/backoff, terminal-state protection, and status/heartbeat updates. Keep external Auth/journal work outside SQL transactions.
 
 **Verify:** Overlapping invocations and expired leases do not double-finalize work; stale workers cannot overwrite outcomes; failures persist a retryable safe state; learners cannot invoke maintenance privileges.
 
-### LIFE-02 â€” Implement the independent deletion-journal contract
+### LIFE-02 — Implement the independent deletion-journal contract
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M4 real-role, worker, production-browser and retention evidence in [PROGRESS.md](./PROGRESS.md) and the [lifecycle runbook](./LIFECYCLE.md).
 
-**Kind:** CODE Â· **Depends on:** LIFE-01, CON-03, FND-05
+**Kind:** CODE · **Depends on:** LIFE-01, CON-03, FND-05
 
 **Deliver:** Add minimal UUID/request-ID tombstones, encryption and stable deduplication, a journal storage adapter/receipt contract, and a local durable test adapter. Require verified persistence independently of database snapshots; retain journal/tombstones 14 days and deletion-key protection for the retry window.
 
 **Verify:** Failed/ambiguous storage never authorizes purge completion; identical retries deduplicate; no email/content is journaled. OPS-04 supplies and verifies the real private workflow/storage adapter.
 
-### LIFE-03 â€” Implement immediate quiz-deletion gates and status API
+### LIFE-03 — Implement immediate quiz-deletion gates and status API
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M4 real-role, worker, production-browser and retention evidence in [PROGRESS.md](./PROGRESS.md) and the [lifecycle runbook](./LIFECYCLE.md).
 
-**Kind:** CODE Â· **Depends on:** QUIZ-03, LIFE-01, ATT-05
+**Kind:** CODE · **Depends on:** QUIZ-03, LIFE-01, ATT-05
 
 **Deliver:** Add revision/key/confirmation deletion RPC/API that atomically marks deleting, writes ledger/job, and returns `202`. Add owner-only deletion-job metadata reads and enforce active status on every quiz/version/attempt/progress path.
 
 **Verify:** Quiz/history disappear immediately; new start/check/submit are denied; identical retries return the existing job without content; delete-vs-start/submit cannot resurrect or partially expose it.
 
-### LIFE-04 â€” Implement journal-gated quiz purge
+### LIFE-04 — Implement journal-gated quiz purge
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M4 real-role, worker, production-browser and retention evidence in [PROGRESS.md](./PROGRESS.md) and the [lifecycle runbook](./LIFECYCLE.md).
 
-**Kind:** CODE Â· **Depends on:** LIFE-03, LIFE-02
+**Kind:** CODE · **Depends on:** LIFE-03, LIFE-02
 
 **Deliver:** Advance deletion only after a verified journal receipt, then transactionally remove answers/attempts, safely clear the pointer, remove versions/quiz, and finalize safe job metadata. Preserve required key/tombstone retention.
 
 **Verify:** Crashes before/after journal or purge are retryable; no referenced-version/pointer FK fails; removed history cannot reappear; pending quizzes block collection removal until purge commits.
 
-### LIFE-05 â€” Implement retryable account deletion end to end
+### LIFE-05 — Implement retryable account deletion end to end
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M4 real-role, worker, production-browser and retention evidence in [PROGRESS.md](./PROGRESS.md) and the [lifecycle runbook](./LIFECYCLE.md).
 
-**Kind:** CODE Â· **Depends on:** AUTH-07, AUTH-04, LIFE-04, MAIL-04
+**Kind:** CODE · **Depends on:** AUTH-07, AUTH-04, LIFE-04, MAIL-04
 
 **Deliver:** Add reauthenticated confirmed deletion request, exclusive account gate/profile mark, immediate access denial/sign-out/mail cancellation, journal persistence, workspace/events/payload purge, and administrative Auth deletion. Keep jobs/tombstones independent enough to finish after content/Auth removal.
 
 **Verify:** New writes stop immediately; failure at each DB/journal/Auth step retries safely; completion requires live-data and identity removal plus journal receipt; no claimed cross-service atomic transaction or premature completion.
 
-### LIFE-06 â€” Implement retention cleanup and expiry jobs
+### LIFE-06 — Implement retention cleanup and expiry jobs
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M4 real-role, worker, production-browser and retention evidence in [PROGRESS.md](./PROGRESS.md) and the [lifecycle runbook](./LIFECYCLE.md).
 
-**Kind:** CODE Â· **Depends on:** LIFE-05, ATT-06, MAIL-04, DB-02
+**Kind:** CODE · **Depends on:** LIFE-05, ATT-06, MAIL-04, DB-02
 
 **Deliver:** Add bounded scheduled expiry/cleanup for unfinished attempts, seven-day post-expiry drafts/answers, rate buckets, generic retry records, seven-day mail metadata, 90-day events, and eligible job/tombstone metadata. Document unspecified residual job retention explicitly.
 
 **Verify:** Completed attempts and referenced versions survive normal cleanup; completed retries still work; token payloads and expired operational rows are removed on schedule; cleanup can resume without broad locks/data loss.
 
-### LIFE-07 â€” Connect deletion UX, privacy wording, and lifecycle journeys
+### LIFE-07 — Connect deletion UX, privacy wording, and lifecycle journeys
 
 - [x] Complete
 
 **Owner:** Codex | **Evidence:** Implemented and verified 2026-11-17; see M4 real-role, worker, production-browser and retention evidence in [PROGRESS.md](./PROGRESS.md) and the [lifecycle runbook](./LIFECYCLE.md).
 
-**Kind:** CODE Â· **Depends on:** LIFE-04, LIFE-05, COL-04, PROG-03
+**Kind:** CODE · **Depends on:** LIFE-04, LIFE-05, COL-04, PROG-03
 
 **Deliver:** Add quiz/account confirmation, recent-reauthentication UI integration, pending/failed/completed quiz job states, settings controls, unavailable-content navigation, and clear active-data/backup/provider retention wording.
 
 **Verify:** Confirm/cancel paths work by keyboard; pending versus purged is accurate; progress/history update immediately; account deletion clears reachable drafts; concurrent collection/move/delete and repeated failure journeys pass locally.
 
-## 8. M5 â€” Operational readiness
+## 8. M5 — Operational readiness
 
-**Read:** TDD Â§3.2, Â§10â€“13, Â§16.2; ARCHITECTURE Â§12â€“14. Start prerequisites/proofs early; final production readiness requires real-provider evidence, not a local substitute.
+**Read:** TDD §3.2, §10–13, §16.2; ARCHITECTURE §12–14. Start prerequisites/proofs early; final production readiness requires real-provider evidence, not a local substitute.
 
-### OPS-01 â€” Prepare and verify isolated service environments
+### OPS-01 — Prepare and verify isolated service environments
 
 - [ ] Complete
 
-**Owner:** Codex Â· **State:** IN_PROGRESS Â· Supabase project-scoped access, private GitHub repository and isolated Vercel project are verified/configured. Production, key custody, email recipients and actual free-budget evidence remain; see [operations runbook](./runbooks/OPERATIONS.md).
+**Owner:** Codex · **State:** IN_PROGRESS · Supabase project-scoped access, private GitHub repository and isolated Vercel project are verified/configured. Production, key custody, email recipients and actual free-budget evidence remain; see [operations runbook](./runbooks/OPERATIONS.md).
 
-**Kind:** EXTERNAL Â· **Depends on:** FND-01
+**Kind:** EXTERNAL · **Depends on:** FND-01
 
 **Deliver:** Inventory/configure available free test/production Supabase, Vercel, private GitHub workflow/storage, Gmail sender, designated recipients, alert destination, origins/region, and secrets/key custody. Verify current eligibility/quotas; use local/CI isolation if no test project slot exists. Record settings and secret references only.
 
 **Verify:** Previews cannot access production data/SMTP; callbacks are allowlisted; Gmail credentials are supported; seven-day backups plus 14-day journal fit a zero-spend plan; no invitation/account ceiling or paid resource is introduced.
 
-### OPS-02 â€” Prove deployed Gmail verification and recovery
+### OPS-02 — Prove deployed Gmail verification and recovery
 
 - [ ] Complete
 
-**Kind:** EXTERNAL Â· **Depends on:** OPS-01, MAIL-05, AUTH-03
+**Kind:** EXTERNAL · **Depends on:** OPS-01, MAIL-05, AUTH-03
 
 **Deliver:** Deploy the real hook/worker integration to an isolated configured environment, enable the protected scheduler, and exercise signup/resend/recovery using designated recipients. Record signature configuration, actual action mapping, timing, token behavior, and retry/SMTP acceptance versus inbox delivery.
 
-**Verify:** Messages traverse Supabase â†’ durable queue â†’ awaited Nodemailer/Gmail; links verify/reset successfully; expired/obsolete jobs are cancelled; hook/function limits and sending budget fit observed behavior. Do not mark complete using SMTP capture alone.
+**Verify:** Messages traverse Supabase → durable queue → awaited Nodemailer/Gmail; links verify/reset successfully; expired/obsolete jobs are cancelled; hook/function limits and sending budget fit observed behavior. Do not mark complete using SMTP capture alone.
 
-### OPS-03 â€” Build and prove the encrypted export/restore foundation
+### OPS-03 — Build and prove the encrypted export/restore foundation
 
 - [ ] Complete
 
-**Owner:** Codex Â· **State:** IN_PROGRESS Â· Docker-free snapshot/encryption/restore tooling in implementation. Real clean-target Auth/restore and CI evidence remain required; see ADR 0002.
+**Owner:** Codex · **State:** IN_PROGRESS · Docker-free snapshot/encryption/restore tooling in implementation. Real clean-target Auth/restore and CI evidence remain required; see ADR 0002.
 
-**Kind:** CODE Â· **Depends on:** DB-06, FND-05
+**Kind:** CODE · **Depends on:** DB-06, FND-05
 
 **Deliver:** Add pinned supported export scripts, explicit application/Auth object inclusion/exclusion, consistent snapshot, migration/role/policy capture, manifest/counts/hashes, encryption, plaintext cleanup, and local restore instructions. Start with the initial schema and extend export fixtures as features land.
 
 **Verify:** A synthetic encrypted export restores original Auth IDs/account linkage, roles/RLS, owned records, and sampled historical counts into a clean local target; sessions/mail payloads/rate buckets/expired drafts are excluded as designed. Record the exact tested managed Auth tables/tools.
 
-### OPS-04 â€” Integrate the independent private deletion journal
+### OPS-04 — Integrate the independent private deletion journal
 
 - [ ] Complete
 
-**Owner:** Codex Â· **State:** IN_PROGRESS Â· Private encrypted artifact workflow and receipt-verifying adapter implemented; mocked dispatch/read-back/conflict tests pass. Actual storage receipts and restore coverage proof remain external gates.
+**Owner:** Codex · **State:** IN_PROGRESS · Private encrypted artifact workflow and receipt-verifying adapter implemented; mocked dispatch/read-back/conflict tests pass. Actual storage receipts and restore coverage proof remain external gates.
 
-**Kind:** EXTERNAL Â· **Depends on:** OPS-01, LIFE-02, OPS-03
+**Kind:** EXTERNAL · **Depends on:** OPS-01, LIFE-02, OPS-03
 
 **Deliver:** Implement/configure the restricted private journal workflow/storage adapter, stable request IDs, encryption before artifact storage, receipt verification, retries, and 14-day retention. Keep artifacts independent of database snapshots and out of tracked Git history.
 
 **Verify:** A completed dispatch alone is insufficient; an actual durable artifact receipt is checked. Missing storage/ambiguous responses block purge completion, repeated requests deduplicate, and no plaintext/content/secrets are published.
 
-### OPS-05 â€” Enable daily encrypted backups and retention
+### OPS-05 — Enable daily encrypted backups and retention
 
 - [ ] Complete
 
-**Owner:** Codex Â· **State:** IN_PROGRESS Â· Gated 04:17 Dhaka workflow implements private upload/download/hash/retention confirmation and success heartbeat. Schedules remain disabled pending secrets, keys, measured free headroom and real manual/scheduled receipts.
+**Owner:** Codex · **State:** IN_PROGRESS · Gated 04:17 Dhaka workflow implements private upload/download/hash/retention confirmation and success heartbeat. Schedules remain disabled pending secrets, keys, measured free headroom and real manual/scheduled receipts.
 
-**Kind:** EXTERNAL Â· **Depends on:** OPS-01, OPS-03
+**Kind:** EXTERNAL · **Depends on:** OPS-01, OPS-03
 
 **Deliver:** Configure private scheduled/manual backup workflow at the TDD time, seven-day encrypted retention, zero-spend controls, upload verification, status/heartbeat recording, and failure reporting. Record complete-set storage/runner usage with headroom.
 
 **Verify:** A real manual run and scheduled execution produce retrievable private encrypted archives; success follows confirmed upload/manifest verification; missing secrets/failure are visible; delayed schedules do not imply a guaranteed recovery point.
 
-### OPS-06 â€” Perform a full application and deletion-aware restore drill
+### OPS-06 — Perform a full application and deletion-aware restore drill
 
 - [ ] Complete
 
-**Kind:** VERIFY Â· **Depends on:** OPS-04, OPS-05, LIFE-07, PLAY-08, PROG-04
+**Kind:** VERIFY · **Depends on:** OPS-04, OPS-05, LIFE-07, PLAY-08, PROG-04
 
 **Deliver:** Restore representative application/Auth data to a clean isolated compatible target, replay newer independent account/quiz tombstones, recreate configuration deliberately, invalidate sessions, and execute the maintenance-mode recovery runbook.
 
 **Verify:** Sign-in/fresh recovery, two-owner isolation, pinned review/scores/progress, enabled RLS/triggers, and deletion replay pass; unavailable/unverifiable journal keeps data inaccessible; old mail is not replayed. Record recovery cutoff/duration and schedule monthly drills.
 
-### OPS-07 â€” Implement operational monitoring and alert rules
+### OPS-07 — Implement operational monitoring and alert rules
 
 - [ ] Complete
 
-**Owner:** Codex Â· **State:** IN_PROGRESS Â· Service-only aggregate status, redacted outcomes, thresholds, maintenance mode and restricted monitor route implemented and tested. Live status correctly flags unconfigured operations; provider prerequisites and delivered alerts remain unverified.
+**Owner:** Codex · **State:** IN_PROGRESS · Service-only aggregate status, redacted outcomes, thresholds, maintenance mode and restricted monitor route implemented and tested. Live status correctly flags unconfigured operations; provider prerequisites and delivered alerts remain unverified.
 
-**Kind:** CODE Â· **Depends on:** OPS-02, OPS-05, LIFE-06, PROG-02
+**Kind:** CODE · **Depends on:** OPS-02, OPS-05, LIFE-06, PROG-02
 
 **Deliver:** Add restricted status queries and redacted structured metrics for save/submit/conflict/isolation failures, outbox age/retries, maintenance, backups, database/transfer/storage/runner/mail budgets. Configure five-minute mail age, 26-hour backup heartbeat, and 70/85/95% capacity thresholds.
 
 **Verify:** Synthetic faults/thresholds trigger intended alerts without private content; logs retain only configured safe fields; status checks remain operator-only; short-lived application logs and provider differences are documented.
 
-### OPS-08 â€” Finalize tested runbooks and the capacity response
+### OPS-08 — Finalize tested runbooks and the capacity response
 
 - [ ] Complete
 
-**Owner:** Codex Â· **State:** IN_PROGRESS Â· [Runbook](./runbooks/OPERATIONS.md) records implemented commands, retention, recovery/key boundaries, free-service compatibility and external gates. Another-operator walkthrough, measured load, notification delivery and full restore are still required.
+**Owner:** Codex · **State:** IN_PROGRESS · [Runbook](./runbooks/OPERATIONS.md) records implemented commands, retention, recovery/key boundaries, free-service compatibility and external gates. Another-operator walkthrough, measured load, notification delivery and full restore are still required.
 
-**Kind:** VERIFY Â· **Depends on:** OPS-02, OPS-04, OPS-05, OPS-07, QA-05, LIFE-07
+**Kind:** VERIFY · **Depends on:** OPS-02, OPS-04, OPS-05, OPS-07, QA-05, LIFE-07
 
 **Deliver:** Finalize deploy/rollback, mail failure, worker retry, deletion failure, backup/restore, secret rotation/key recovery, retention, and capacity-response runbooks using actual measurements/settings. Verify alerts reach the chosen operator destination and privacy wording matches real retention.
 
@@ -1060,103 +1060,103 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 ## 9. Final verification and release
 
-**Read:** PRD Â§10â€“11, Â§14â€“15; TDD Â§11.4, Â§13â€“16; ARCHITECTURE Â§14â€“17. Existing task checks remain required; these tasks close cross-feature gaps rather than postponing testing until the end.
+**Read:** PRD §10–11, §14–15; TDD §11.4, §13–16; ARCHITECTURE §14–17. Existing task checks remain required; these tasks close cross-feature gaps rather than postponing testing until the end.
 
-### QA-01 â€” Audit cross-feature security, disclosure, and races
+### QA-01 — Audit cross-feature security, disclosure, and races
 
 - [ ] Complete
 
-**Kind:** VERIFY Â· **Depends on:** PLAY-08, LIFE-07, DB-06, MAIL-05, OPS-01
+**Kind:** VERIFY · **Depends on:** PLAY-08, LIFE-07, DB-06, MAIL-05, OPS-01
 
 **Deliver:** Audit actual HTTP/RPC/grants/RLS, HTML/RSC/prefetch/cache disclosure, origin/CSRF, callback/token logs, dependency/renderer behavior, bot protection, throttles, machine credentials, and deletion/start/check/submit/move races.
 
 **Verify:** Two-owner direct/API/browser attacks fail; no early Exam/unreviewed Practice keys or private shared cache; invalid machine requests fail; active/deleting gates and account-exclusive locks hold under real concurrent connections. Fix findings before completing.
 
-### QA-02 â€” Verify accessibility across the learning loop
+### QA-02 — Verify accessibility across the learning loop
 
 - [ ] Complete
 
-**Kind:** VERIFY Â· **Depends on:** IMP-07, PLAY-08, PROG-03, LIFE-07
+**Kind:** VERIFY · **Depends on:** IMP-07, PLAY-08, PROG-03, LIFE-07
 
 **Deliver:** Perform automated and manual keyboard/representative assistive-technology checks for signup, import/errors/repair dialogs, navigation/radios, feedback announcements, results/charts, recovery, and destructive confirmation.
 
 **Verify:** Core workflows meet the WCAG 2.2 AA target: labels/focus/contrast/touch targets and non-color statuses are usable; chart values are readable; findings are corrected and evidence recorded.
 
-### QA-03 â€” Verify responsive layouts and supported browsers
+### QA-03 — Verify responsive layouts and supported browsers
 
 - [ ] Complete
 
-**Kind:** VERIFY Â· **Depends on:** QA-02
+**Kind:** VERIFY · **Depends on:** QA-02
 
 **Deliver:** Check current supported Chrome/Edge/Firefox/Safari, Android Chrome/iOS Safari, and narrow-mobile/tablet/desktop layouts. Include Unicode/code text, 100-question navigation, dialogs, keyboard scrolling, storage failure, and leave-page limitations.
 
 **Verify:** All core flows remain usable without clipped controls/content; actual tested browser/device versions and limitations are recorded; no unsupported guaranteed refresh/closed-tab behavior is claimed.
 
-### QA-04 â€” Build representative load data and scenarios
+### QA-04 — Build representative load data and scenarios
 
 - [ ] Complete
 
-**Kind:** CODE Â· **Depends on:** PLAY-08, PROG-03, FND-08
+**Kind:** CODE · **Depends on:** PLAY-08, PROG-03, FND-08
 
 **Deliver:** Add isolated synthetic data generation for 100 accounts, up to 20 quizzes/account, average 20 questions, two versions, ten completed attempts/quiz, and separate maximum payload/question fixtures. Add reproducible mixed read/import/check/submit/progress load scenarios.
 
 **Verify:** Dataset invariants and score/version ownership are valid; scenario concurrency is configurable and uses real authorized operations; it cannot accidentally target production or send user email.
 
-### QA-05 â€” Measure load, capacity, and import responsiveness
+### QA-05 — Measure load, capacity, and import responsiveness
 
 - [ ] Complete
 
-**Kind:** VERIFY Â· **Depends on:** QA-04, OPS-07
+**Kind:** VERIFY · **Depends on:** QA-04, OPS-07
 
 **Deliver:** Run 10 concurrent mixed learners for at least 15 minutes; record p50/p95, unexpected errors, cold starts, database/transfer pressure, actual backup size, and representative Bangladesh/mobile observations where possible. Measure 100-question validation responsiveness separately.
 
-**Verify:** Assess â‰¤1-second p95 read/check, â‰¤2-second p95 submit, <1% unexpected errors, zero scoring/isolation/data-loss defects, and workable free-budget backup retention. Fix measured blockers; use a Web Worker/query optimization only when evidence warrants it. Record unmet targets explicitly.
+**Verify:** Assess ≤1-second p95 read/check, ≤2-second p95 submit, <1% unexpected errors, zero scoring/isolation/data-loss defects, and workable free-budget backup retention. Fix measured blockers; use a Web Worker/query optimization only when evidence warrants it. Record unmet targets explicitly.
 
-### QA-06 â€” Validate representative first-time and returning journeys
+### QA-06 — Validate representative first-time and returning journeys
 
 - [ ] Complete
 
-**Kind:** VERIFY Â· **Depends on:** REL-02, QA-01, QA-03
+**Kind:** VERIFY · **Depends on:** REL-02, QA-01, QA-03
 
-**Deliver:** Walk representative learners/testers through PRD J-01â€“J-05 on the isolated release candidate: signup, organize/import/correct/save, Practice/Exam, review/retry/progress, edits/moves, fresh-device saved-content access, and understandable errors/deletion consequences.
+**Deliver:** Walk representative learners/testers through PRD J-01–J-05 on the isolated release candidate: signup, organize/import/correct/save, Practice/Exam, review/retry/progress, edits/moves, fresh-device saved-content access, and understandable errors/deletion consequences.
 
 **Verify:** Designated testers can complete the intended flows without assistance; issues are recorded and resolved or explicitly dispositioned without silently dropping P0 requirements.
 
-### REL-01 â€” Complete CI, migration compatibility, and rollback rehearsal
+### REL-01 — Complete CI, migration compatibility, and rollback rehearsal
 
 - [ ] Complete
 
-**Kind:** VERIFY Â· **Depends on:** FND-08, IMP-07, PLAY-08, PROG-04, LIFE-06, OPS-03, QA-01
+**Kind:** VERIFY · **Depends on:** FND-08, IMP-07, PLAY-08, PROG-04, LIFE-06, OPS-03, QA-01
 
-**Deliver:** Make all required deterministic checks release gates, test fresh/upgrade databases and generated types, inspect exposed function changes/default grants, and rehearse additive migration â†’ compatible app deployment â†’ compatible application rollback. Define bounded resumable backfill procedures where needed.
+**Deliver:** Make all required deterministic checks release gates, test fresh/upgrade databases and generated types, inspect exposed function changes/default grants, and rehearse additive migration → compatible app deployment → compatible application rollback. Define bounded resumable backfill procedures where needed.
 
 **Verify:** Existing data/history/keys survive upgrade fixtures; the previous app remains compatible during rollout; a forward-fix/incident restore path is documented; no applied migration is rewritten or blindly reversed.
 
-### REL-02 â€” Deploy an isolated complete release candidate
+### REL-02 — Deploy an isolated complete release candidate
 
 - [ ] Complete
 
-**Kind:** EXTERNAL Â· **Depends on:** REL-01, OPS-01, OPS-02, QA-03
+**Kind:** EXTERNAL · **Depends on:** REL-01, OPS-01, OPS-02, QA-03
 
 **Deliver:** Deploy the full candidate with isolated test data/secrets, actual regions/origins/hooks/schedules/headers, fixed migration/commit versions, and explicit separation from production. Record the candidate reference for the project's authorized reviewers/testers.
 
 **Verify:** Deployed smoke tests cover import, both modes, results, progress, isolation, email, and worker authentication; production data/SMTP are not accidental preview fallbacks. Candidate is ready for QA-06.
 
-### REL-03 â€” Execute production migration, smoke checks, and launch gate
+### REL-03 — Execute production migration, smoke checks, and launch gate
 
 - [ ] Complete
 
-**Kind:** EXTERNAL Â· **Depends on:** REL-02, QA-05, QA-06, OPS-06, OPS-08
+**Kind:** EXTERNAL · **Depends on:** REL-02, QA-05, QA-06, OPS-06, OPS-08
 
-**Deliver:** In the authorized release scope, obtain a verified encrypted pre-release backup, apply compatible production migrations, deploy the pinned build, configure/verify production email/jobs/origins, and complete every TDD Â§16.2 launch prerequisite before opening registration.
+**Deliver:** In the authorized release scope, obtain a verified encrypted pre-release backup, apply compatible production migrations, deploy the pinned build, configure/verify production email/jobs/origins, and complete every TDD §16.2 launch prerequisite before opening registration.
 
 **Verify:** Designated-account production smoke/isolation checks pass; latest backup/independent journal/alerts are healthy; no account-count ceiling or paid upgrade exists; privacy wording and seven-day retention are correct. Record the release commit, migration, evidence, and outstanding explicitly accepted operating limits.
 
-### REL-04 â€” Record handoff and recurring pilot maintenance
+### REL-04 — Record handoff and recurring pilot maintenance
 
 - [ ] Complete
 
-**Kind:** CODE Â· **Depends on:** REL-03
+**Kind:** CODE · **Depends on:** REL-03
 
 **Deliver:** Record final commands/settings/runbooks/owners, completed-task evidence, actual operating limits, incident contacts, monthly restore/accessibility/regression review, and dependency/provider-capacity review cadence. Move non-MVP discoveries into a separate prioritized backlog.
 
@@ -1229,15 +1229,15 @@ The following maps every P0 functional requirement to implementation/verificatio
 
 | Cross-cutting requirement | Principal tasks |
 |---|---|
-| Safe content/format contract and Unicode | CON-01â€“CON-04, IMP-07 |
-| Immediate denial on deletion and transactional lifecycle | DB-02, LIFE-01â€“LIFE-07, QA-01 |
-| Same-tab recovery/session expiry/storage failure | AUTH-04, IMP-04, PLAY-05â€“PLAY-06, PLAY-08 |
+| Safe content/format contract and Unicode | CON-01–CON-04, IMP-07 |
+| Immediate denial on deletion and transactional lifecycle | DB-02, LIFE-01–LIFE-07, QA-01 |
+| Same-tab recovery/session expiry/storage failure | AUTH-04, IMP-04, PLAY-05–PLAY-06, PLAY-08 |
 | Minimal pilot analytics/cohorts | DB-04, IMP-06, PROG-04 |
-| Auth email durability/provider delivery | MAIL-01â€“MAIL-05, OPS-02 |
-| Free-service capacity/open registration | OPS-01, OPS-07â€“OPS-08, QA-05, REL-03 |
-| Encrypted backups/independent journal/complete restore | LIFE-02, OPS-03â€“OPS-06 |
-| Mobile/accessibility/browser support | FND-07, QA-02â€“QA-03, QA-06 |
-| Reproducible CI/migrations/compatible upgrades | FND-08, DB-06, REL-01â€“REL-03 |
+| Auth email durability/provider delivery | MAIL-01–MAIL-05, OPS-02 |
+| Free-service capacity/open registration | OPS-01, OPS-07–OPS-08, QA-05, REL-03 |
+| Encrypted backups/independent journal/complete restore | LIFE-02, OPS-03–OPS-06 |
+| Mobile/accessibility/browser support | FND-07, QA-02–QA-03, QA-06 |
+| Reproducible CI/migrations/compatible upgrades | FND-08, DB-06, REL-01–REL-03 |
 
 ## 11. Follow-up work and plan maintenance
 
@@ -1247,18 +1247,18 @@ Track search (FR-QUIZ-08), duplication/tags, file imports, more flexible formats
 
 ### 11.2 Adding a feature, fix, or upgrade
 
-Read ARCHITECTURE Â§16 and identify the product requirement, owning module, affected invariants, and compatibility impact first. Add a new stable task ID with explicit prerequisite IDs and acceptance evidence. Reuse completed foundations instead of reopening unrelated tasks; a new defect receives its own task linked to the original evidence.
+Read ARCHITECTURE §16 and identify the product requirement, owning module, affected invariants, and compatibility impact first. Add a new stable task ID with explicit prerequisite IDs and acceptance evidence. Reuse completed foundations instead of reopening unrelated tasks; a new defect receives its own task linked to the original evidence.
 
 For an upgrade, include primary migration/release guidance review, runtime/provider compatibility, lockfile/generated-type changes, relevant security/contract regressions, migration/backfill and rollback, retained historical/scoring/hash/storage contracts, and documentation. Product behavior changes need a recorded product decision; routine engineering choices that preserve requirements use ordinary review.
 
 Task template for future additions:
 
 ```markdown
-### <family>-<number> â€” <one concrete outcome>
+### <family>-<number> — <one concrete outcome>
 
 - [ ] Complete
 
-**Kind:** CODE / VERIFY / EXTERNAL Â· **Depends on:** <existing task IDs or None>
+**Kind:** CODE / VERIFY / EXTERNAL · **Depends on:** <existing task IDs or None>
 
 **Deliver:** <bounded change, owning paths/module, contracts to preserve>
 

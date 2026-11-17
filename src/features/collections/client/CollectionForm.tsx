@@ -21,7 +21,7 @@ export function CollectionForm({ collection, owner }: { collection?: Collection;
         <label>Name<input name="name" required defaultValue={collection?.name} aria-describedby="collection-limits" /></label>
         <label>Description<textarea name="description" rows={4} defaultValue={collection?.description ?? ''} /></label>
         <p id="collection-limits">Name: up to 120 characters. Description: up to 2,000 characters.</p>
-        <p role="status">{message}</p><button disabled={busy}>{busy ? 'Savingâ€¦' : collection ? 'Save changes' : 'Create collection'}</button>
+        <p role="status">{message}</p><button disabled={busy}>{busy ? 'Saving…' : collection ? 'Save changes' : 'Create collection'}</button>
     </form>;
 }
 export function DeleteCollection({ collection, owner }: { collection: Collection; owner: string }) {

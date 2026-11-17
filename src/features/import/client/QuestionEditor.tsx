@@ -5,7 +5,7 @@ export function QuestionEditor({ questions, onChange, disabled }: { questions: E
     function update(index: number, value: EditableQuestion) { onChange(questions.map((q, i) => i === index ? value : q)); }
     return <fieldset disabled={disabled}><legend>Questions and preview</legend>{questions.map((q, i) => <section key={q.id} aria-label={`Question ${i + 1}`}>
         <h2>Question {i + 1}</h2><label>Question text<textarea aria-label="Question text" value={q.text} onChange={e => update(i, { ...q, text: e.target.value })}/></label><Markdown source={q.text}/>
-        <fieldset><legend>Options â€” choose one correct answer</legend>{q.options.map((o, j) => <div key={o.id}>
+        <fieldset><legend>Options — choose one correct answer</legend>{q.options.map((o, j) => <div key={o.id}>
             <label><input type="radio" name={q.id} checked={q.correctId === o.id} onChange={() => update(i, { ...q, correctId: o.id })}/>Correct option {String.fromCharCode(65 + j)}</label>
             <label>Option {String.fromCharCode(65 + j)}<textarea aria-label={`Option ${String.fromCharCode(65 + j)}`} value={o.text} onChange={e => update(i, { ...q, options: q.options.map(x => x.id === o.id ? { ...x, text: e.target.value } : x) })}/></label><Markdown source={o.text}/>
             <button type="button" disabled={j === 0} onClick={() => update(i, { ...q, options: move(q.options, j, -1) })}>Move option {String.fromCharCode(65 + j)} up</button>{' '}

@@ -51,7 +51,7 @@ afterAll(async () => {
 describe('real collection boundaries', () => {
     it('creates, replays, paginates, detects conflicts and deletes without exposing another owner', async () => {
         await role(users[0].id, async () => {
-            const key = randomUUID(); const input = { operation: 'create', key, name: 'à¦¬à¦¾à¦‚à¦²à¦¾ ðŸ§ ', description: 'Private collection' };
+            const key = randomUUID(); const input = { operation: 'create', key, name: 'বাংলা 🧠', description: 'Private collection' };
             const created = await collection(input); expect(created.data.revision).toBe(1);
             expect((await collection(input)).data.id === created.data.id).toBe(true);
             await rejects({ ...input, name: 'changed' }, 'PT409');

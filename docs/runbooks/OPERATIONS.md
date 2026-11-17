@@ -1,7 +1,7 @@
 # Operational readiness and recovery
 
 Owner: project owner; implementation support: Codex. Updated 2026-11-17.
-Scope: OPS-01â€“08, TDD Â§Â§10â€“13/16.2, ARCHITECTURE Â§Â§12â€“14. This runbook
+Scope: OPS-01–08, TDD §§10–13/16.2, ARCHITECTURE §§12–14. This runbook
 distinguishes implementation from provider evidence; unchecked launch gates remain
 in TASKS. It is not proof of a production deployment or completed restore.
 
@@ -9,7 +9,7 @@ in TASKS. It is not proof of a production deployment or completed restore.
 
 | Resource | Observed state |
 | --- | --- |
-| Supabase | Isolated development project `sbbkhwkbhnylhnpsriru`; PostgreSQL 17.12; 38 applied migrations, 17 forced-RLS application tables |
+| Supabase | Isolated development project `sbbkhwkbhnylhnpsriru`; PostgreSQL 17.12; 39 applied migrations, 17 forced-RLS application tables |
 | Source | Private `Shown246/QuizForge`; owner confirmed creation; GitHub API read/write verified |
 | Vercel | Hobby account; dedicated `quizforge-development`, ID `prj_jlRCYZCYJDqxhE06ZuXcItBFiBl6`; Node 24.x; function region explicitly configured to `sin1`; default deployment access protection retained |
 | Local runtime | Node 24.18.0/npm 11.15.0; Next 16.4.6; no Docker, per ADR 0001 |
@@ -235,7 +235,8 @@ claim is established by the current synthetic export test.
   registration, free-only operation and seven-day backups. Escalate an operating
   decision if the complete set cannot fit the actual free allowance.
 - Deploy: get a verified pre-release encrypted backup before a production data
-  change; apply additive migration `20261117122013_operational_readiness.sql`,
+  change; apply additive migrations `20261117122013_operational_readiness.sql` and
+  `20261117130809_operational_metric_retention.sql`,
   regenerate types, deploy compatible code, smoke-test and monitor. Previous code
   tolerates the new tables/RPC and widened receipt format. Roll back only to a
   compatible app; do not reverse the applied migration or treat backup restoration

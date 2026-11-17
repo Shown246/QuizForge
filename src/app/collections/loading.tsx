@@ -1,1 +1,1 @@
-export default function Loading() { return <p role="status">Loading your collectionsâ€¦</p>; }
+export default function Loading() { return <p role="status">Loading your collections…</p>; }

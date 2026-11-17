@@ -141,7 +141,7 @@ closed. Full Auth-linked restore remains OPS-06.
 ## Pilot reports
 
 `npm run report:cohort -- YYYY-MM-DD` accepts a Monday, reports Asia/Dhaka
-Mondayâ€“Sunday weeks and prints aggregate counts only. It uses the allowlisted
+Monday–Sunday weeks and prints aggregate counts only. It uses the allowlisted
 isolated development target; the `quizforge_measurement` RPC is service-only.
 Never expose this RPC in learner UI. For SQL tests/operators, `asOf` can select a
 past cutoff. Future/infinite cutoffs and windows older than the 90-day event
@@ -150,7 +150,7 @@ retention are rejected rather than reported as complete data.
 The report includes distinct weekly active completers; registration-cohort
 activation (save plus completion in seven days); matched same-session import save
 per starting learner; starts/completions matched by account and attempt ID; open
-24-hour attempt windows; week-4 return in days 22â€“28 ([signup+21d,signup+28d)); and
+24-hour attempt windows; week-4 return in days 22–28 ([signup+21d,signup+28d)); and
 a second distinct completion within 14 days for activated learners. Only matured
 7/14/28-day cohorts enter each denominator, including original unverified signups.
 Partial reporting weeks and immature activation cohorts are explicit. Ratios derive
@@ -168,7 +168,7 @@ an immutable lifetime census. No third-party analytics or content logging is use
 
 ## Migration and release
 
-Apply additive migrations 026â€“037 before this compatible application and regenerate
+Apply additive migrations 026–037 before this compatible application and regenerate
 DB types. The schema adds only a safe maintenance last-error field and indexes;
 historical score/content formats remain unchanged. Applied migrations are immutable;
 guard/lock fixes are forward migrations. Review grants/inventory, test fresh replay

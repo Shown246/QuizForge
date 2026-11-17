@@ -33,7 +33,7 @@ export function AuthForm({ action }: { action: Action }) {
         {password && <label>{action === 'reset' ? 'New password' : 'Password'}<input name="password" type="password" autoComplete={action === 'sign-up' || action === 'reset' ? 'new-password' : 'current-password'} minLength={8} maxLength={1024} required /></label>}
         {email && <Captcha/>}
         <p role="status" aria-live="polite">{message}</p>
-        <button disabled={busy || cooldown > 0}>{busy ? 'Please waitâ€¦' : cooldown ? `Retry in ${cooldown}s` : labels[action]}</button>
-        {action === 'sign-in' && <p><Link href="/recover">Forgot password?</Link> Â· <Link href="/sign-up">Create account</Link> Â· <Link href="/verify-email">Verify email</Link></p>}
+        <button disabled={busy || cooldown > 0}>{busy ? 'Please wait…' : cooldown ? `Retry in ${cooldown}s` : labels[action]}</button>
+        {action === 'sign-in' && <p><Link href="/recover">Forgot password?</Link> · <Link href="/sign-up">Create account</Link> · <Link href="/verify-email">Verify email</Link></p>}
     </form>;
 }

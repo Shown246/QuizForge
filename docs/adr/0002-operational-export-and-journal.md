@@ -2,7 +2,7 @@
 
 Status: Accepted engineering baseline, 2026-11-17. Product constraints unchanged.
 
-References: OPS-03â€“07; TDD Â§Â§12â€“13; ARCHITECTURE Â§Â§12â€“14; ADR 0001.
+References: OPS-03–07; TDD §§12–13; ARCHITECTURE §§12–14; ADR 0001.
 
 Use the pinned `pg` client to export application rows and the explicitly selected
 `auth.users` and `auth.identities` objects in one read-only repeatable-read

@@ -6,7 +6,7 @@ development hook against the production project.
 
 ## Supabase settings
 
-Keep `APP_ORIGIN=http://localhost:3000` in `.env`. In Authentication â†’ URL
+Keep `APP_ORIGIN=http://localhost:3000` in `.env`. In Authentication → URL
 Configuration set Site URL to `http://localhost:3000` and add this exact Redirect
 URL (no wildcard): `http://localhost:3000/auth/confirm`.
 
@@ -14,12 +14,12 @@ Keep the Email provider and Confirm email enabled. Set the email OTP lifetime to
 3,600 seconds. Disable Auth notification email actions that this application does
 not support; the hook accepts only signup (including resend) and recovery.
 
-In Authentication â†’ Auth Hooks add a Send Email HTTPS hook:
+In Authentication → Auth Hooks add a Send Email HTTPS hook:
 
 `https://kodak-concentrations-tone-freelance.trycloudflare.com/api/internal/auth-email`
 
 Generate a signing secret in the dashboard and replace `AUTH_EMAIL_HOOK_SECRET`
-in ignored `.env` with its complete `v1,whsec_â€¦` value. The initial local value is
+in ignored `.env` with its complete `v1,whsec_…` value. The initial local value is
 random and supports signed development fixtures; it must match the dashboard for
 actual Supabase hook calls. Restart the app after changing it. Enable the hook
 only when the app and tunnel are running. The hook replaces built-in Auth mail;

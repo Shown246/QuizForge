@@ -4,7 +4,7 @@ import { connect } from '../../scripts/database.mjs';
 import { createFixtures, removeFixtures } from '../../scripts/fixtures.mjs';
 let db: Awaited<ReturnType<typeof connect>>;
 let users: Awaited<ReturnType<typeof createFixtures>> = [];
-const document = { schemaVersion: 1, questions: [{ text: 'à¦¬à¦¾à¦‚à¦²à¦¾ **question**\n```js\nconst x = 1;\n```', options: ['A','B'], correctAnswerIndex: 0 }] };
+const document = { schemaVersion: 1, questions: [{ text: 'বাংলা **question**\n```js\nconst x = 1;\n```', options: ['A','B'], correctAnswerIndex: 0 }] };
 async function rpc(input: object, connection = db) { return (await connection.query('select public.quizforge_quizzes($1::jsonb) value', [JSON.stringify(input)])).rows[0].value; }
 async function collection(name = 'M2') { return (await db.query('select public.quizforge_collections($1::jsonb) value', [JSON.stringify({ operation: 'create', name, key: randomUUID() })])).rows[0].value.data.id; }
 async function rejected(input: object, code: string) {

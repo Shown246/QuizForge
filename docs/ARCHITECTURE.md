@@ -8,7 +8,7 @@
 
 This is the starting point for implementing or upgrading QuizForge. It translates the [Technical Design Document v0.1](./QuizForge_MVP_TDD.md) into module boundaries, invariants, transaction rules, and a change workflow. Read the relevant TDD section for the full contract before changing a feature.
 
-**Quick navigation:** [Invariants](#2-product-and-architectural-invariants) Â· [Module layout](#4-repository-layout-and-module-ownership) Â· [API contracts](#5-api-contracts-validation-and-disclosure) Â· [Database](#6-data-model-and-database-security) Â· [Transactions](#7-transactions-concurrency-revisions-and-retries) Â· [Releases/upgrades](#14-environments-configuration-releases-and-upgrades) Â· [Agent workflow](#16-workflow-for-coding-agents) Â· [Review checklist](#17-implementation-milestones-and-review-checklist)
+**Quick navigation:** [Invariants](#2-product-and-architectural-invariants) · [Module layout](#4-repository-layout-and-module-ownership) · [API contracts](#5-api-contracts-validation-and-disclosure) · [Database](#6-data-model-and-database-security) · [Transactions](#7-transactions-concurrency-revisions-and-retries) · [Releases/upgrades](#14-environments-configuration-releases-and-upgrades) · [Agent workflow](#16-workflow-for-coding-agents) · [Review checklist](#17-implementation-milestones-and-review-checklist)
 
 ## 1. Authority and how to use this guide
 
@@ -18,8 +18,8 @@ This is the starting point for implementing or upgrading QuizForge. It translate
 |---|---|
 | Explicit, applicable product-owner instructions | Changes to previously agreed scope or behavior; record the resulting decision in project documents |
 | [MVP PRD v1.1](./QuizForge_MVP_PRD.md) | User-facing requirements, priorities, journeys, and acceptance criteria |
-| [MVP TDD v0.1](./QuizForge_MVP_TDD.md) | Confirmed decisions D-01â€“D-20, technical contracts, and proposed engineering defaults |
-| [Import JSON Schema](./docs/quizforge-import.schema.json) | Normative external JSON structure; semantic rules additionally come from TDD Â§4 |
+| [MVP TDD v0.1](./QuizForge_MVP_TDD.md) | Confirmed decisions D-01–D-20, technical contracts, and proposed engineering defaults |
+| [Import JSON Schema](./docs/quizforge-import.schema.json) | Normative external JSON structure; semantic rules additionally come from TDD §4 |
 | [Import example](./docs/quizforge-import.example.json) | Worked fixture that must remain valid against the schema |
 | This document | Implementation organization and maintenance rules derived from those sources |
 | Future architecture decision records | Reasons for reviewed deviations; they must identify which baseline decisions they supersede |
@@ -38,12 +38,12 @@ Unless explicitly identified as confirmed, directory layouts, naming conventions
 ### 1.2 Agent reading path
 
 1. Read this guide and any applicable `AGENTS.md` instructions.
-2. Locate the feature's PRD requirements and TDD contracts using the traceability table in Â§18.
+2. Locate the feature's PRD requirements and TDD contracts using the traceability table in §18.
 3. Inspect the actual code, migration history, dependency lockfile, and tests. A planned path in this document is not evidence that a component exists.
 4. Identify affected invariants and trust boundaries before editing.
 5. Implement the smallest coherent change, verify it at the boundary that enforces correctness, and update the associated contracts and documentation.
 
-For a new feature, follow Â§16. For a schema or dependency upgrade, also follow Â§14. The checklist in Â§17 applies before handoff.
+For a new feature, follow §16. For a schema or dependency upgrade, also follow §14. The checklist in §17 applies before handoff.
 
 ## 2. Product and architectural invariants
 
@@ -52,7 +52,7 @@ For a new feature, follow Â§16. For a schema or dependency upgrade, also follo
 | INV-01 | Every learner's collections, quizzes, keys, and attempts are private | Verified identity, owner-scoped RPCs, forced RLS, composite ownership FKs, two-owner tests |
 | INV-02 | Study access requires a verified, active account; deleting accounts cannot continue writing | Auth-synchronized profile state, RPC checks, account locking |
 | INV-03 | A quiz belongs to exactly one same-owner collection; nonempty collections cannot be deleted | Transactional membership/deletion checks and database FKs |
-| INV-04 | Content has 1â€“100 ordered questions, 2â€“6 distinct ordered options, and one zero-based correct index per question | Import schema, semantic validation, SQL mutation validation |
+| INV-04 | Content has 1–100 ordered questions, 2–6 distinct ordered options, and one zero-based correct index per question | Import schema, semantic validation, SQL mutation validation |
 | INV-05 | Saved question content is immutable; each attempt pins one version | Version insert-only policy/trigger, version ownership FKs, transactional start |
 | INV-06 | The server checks answers and computes scores | Restricted database functions; no client-provided score/key/correctness fields |
 | INV-07 | Practice checks reveal feedback only after persistence and permanently lock that choice | Atomic check operation; persisted checked choice wins reconciliation |
@@ -107,14 +107,14 @@ flowchart LR
 
 | Boundary | Required behavior |
 |---|---|
-| Browser â†’ Next.js | Treat IDs, metadata, selections, revisions, and local storage as untrusted; validate envelopes, size, session, origin/CSRF, and allowed operation |
-| Next.js â†’ Supabase Auth | Use the installed supported SDK's authoritative identity verification; decoded cookie/session data alone is insufficient |
-| Next.js â†’ learner RPC | Preserve the caller's verified JWT. Normal learner operations never run with an admin/service credential |
-| Direct caller â†’ learner RPC | Independently enforce ownership, verification, state, validation, and throttles; Next.js is not the only possible caller |
-| RPC â†’ private tables | Use constrained function execution, forced RLS, transaction locks, constraints, and safe projections |
-| Supabase Auth â†’ hook | Verify signature over raw bytes, timestamp tolerance, action allowlist, and event replay before accepting work |
-| Scheduler â†’ workers | Use separate machine authentication, bounded batches, durable leases, and retryable state |
-| Database â†’ backup/journal storage | Encrypt before upload; verify durable receipt; exclude inappropriate operational secrets and sessions |
+| Browser → Next.js | Treat IDs, metadata, selections, revisions, and local storage as untrusted; validate envelopes, size, session, origin/CSRF, and allowed operation |
+| Next.js → Supabase Auth | Use the installed supported SDK's authoritative identity verification; decoded cookie/session data alone is insufficient |
+| Next.js → learner RPC | Preserve the caller's verified JWT. Normal learner operations never run with an admin/service credential |
+| Direct caller → learner RPC | Independently enforce ownership, verification, state, validation, and throttles; Next.js is not the only possible caller |
+| RPC → private tables | Use constrained function execution, forced RLS, transaction locks, constraints, and safe projections |
+| Supabase Auth → hook | Verify signature over raw bytes, timestamp tolerance, action allowlist, and event replay before accepting work |
+| Scheduler → workers | Use separate machine authentication, bounded batches, durable leases, and retryable state |
+| Database → backup/journal storage | Encrypt before upload; verify durable receipt; exclude inappropriate operational secrets and sessions |
 
 All authenticated content is private and uncached across users. Do not put private reads in static generation, shared Next.js caches, CDNs, or a service-worker cache. Review the selected Next.js release's caching behavior explicitly.
 
@@ -201,10 +201,10 @@ Quizzes owns persisted collection membership; Collections owns the rule that a c
 ### 4.1 Dependency rules
 
 ```text
-Route Handler / server page â†’ feature application service â†’ feature RPC adapter
-                                                          â†’ PostgreSQL function
-Client UI â†’ browser-safe contracts + pure domain rules + /api/v1 client
-Features â†’ small shared libraries
+Route Handler / server page → feature application service → feature RPC adapter
+                                                          → PostgreSQL function
+Client UI → browser-safe contracts + pure domain rules + /api/v1 client
+Features → small shared libraries
 Shared libraries must not import features or app routes
 ```
 
@@ -220,7 +220,7 @@ Shared libraries must not import features or app routes
 
 ### 5.1 Learner HTTP API
 
-Use JSON Route Handlers under `/api/v1`. TDD Â§6 is the full route specification. The route groups are:
+Use JSON Route Handlers under `/api/v1`. TDD §6 is the full route specification. The route groups are:
 
 | Group | Endpoints / responsibility |
 |---|---|
@@ -322,13 +322,13 @@ At attempt start, pin the version and capture `title_snapshot`. Moving a quiz ch
 
 ### 6.2 Constraints and indexes
 
-- Composite FKs include `owner_id`: quiz â†’ collection, version â†’ quiz, attempt â†’ quiz/version, answer â†’ attempt. The pinned version must belong to the same quiz and owner.
+- Composite FKs include `owner_id`: quiz → collection, version → quiz, attempt → quiz/version, answer → attempt. The pinned version must belong to the same quiz and owner.
 - A quiz's current version points to its own version. Use a deferred FK for initial quiz/version creation. Normal active quizzes must have a current version; any temporary pointer clearing during purge is limited to the deletion transaction.
 - Uniqueness includes `(owner_id, create_key)` for collections/quizzes, `(owner_id, start_key)` for attempts, `(quiz_id, version_number)`, and `(attempt_id, question_id)`.
 - Version content cannot be updated. Checked answer choices cannot be rewritten, including by a later submission. Completed outcomes cannot be edited through learner functions.
 - Counts are null before completion. On completion, nonnegative integer `correct + incorrect + unanswered = total`, with `total` equal to the pinned question count. Store `scoring_version = 1` for v1.
 - Question membership and option bounds inside JSONB require function/trigger validation; a normal relational FK cannot reference an element of a JSONB array.
-- Index owned collection/quiz lists, completed recent history, per-quiz history, expiry, due jobs, outbox eligibility, and owner/time event queries as specified in TDD Â§5.4.
+- Index owned collection/quiz lists, completed recent history, per-quiz history, expiry, due jobs, outbox eligibility, and owner/time event queries as specified in TDD §5.4.
 - Default cursor page size is 20, maximum 100. Use the sort timestamp plus UUID as a deterministic tie-breaker; document each endpoint's direction. Validate cursors and retain owner scope independently of their values.
 - Summary reads must not fetch full question JSON. Add JSONB indexes, materialized aggregates, or denormalization only when measured queries justify their maintenance cost.
 
@@ -356,7 +356,7 @@ Tests must execute as the actual anonymous/authenticated/function roles with rea
 Use one consistent order for all relevant writes:
 
 ```text
-profile/account gate â†’ affected collections in UUID order â†’ quiz â†’ attempt â†’ answers
+profile/account gate → affected collections in UUID order → quiz → attempt → answers
 ```
 
 Normal writes take the shared account gate; account deletion takes it exclusively. Use compatible PostgreSQL row/advisory lock modes that actually implement those semantics and test them with separate connections. Collection creation/moves/deletion take the same collection-level lock where membership can change. Practice check and final submit serialize on the same attempt row.
@@ -424,7 +424,7 @@ For the check/submit race: if check commits first, submit honors its lock; if su
 
 ### 7.5 Scoring and historical integrity
 
-`scorePercent = 100 Ã— correctCount / totalCount`. Incorrect and unanswered choices earn zero; no negative marking. Calculate from integer counts at full precision and display at most one decimal, removing `.0`. Use noninteger division in SQL.
+`scorePercent = 100 × correctCount / totalCount`. Incorrect and unanswered choices earn zero; no negative marking. Calculate from integer counts at full precision and display at most one decimal, removing `.0`. Use noninteger division in SQL.
 
 The pinned version supplies the historical question order/key/explanations; persisted counts and scoring version supply the outcome. Do not silently recalculate completed history when answer keys, rendering, or scoring code change. Future scoring changes need a versioned policy for new attempts and an explicit decision for any historical correction.
 
@@ -438,7 +438,7 @@ Index `0` means the first option and index `1` the second. Never infer one-based
 
 | Limit | Baseline |
 |---|---|
-| Questions / options | 1â€“100 / 2â€“6 per question |
+| Questions / options | 1–100 / 2–6 per question |
 | Question text / explanation | 10,000 Unicode code points each; explanation optional |
 | Option text | 2,000 code points |
 | Title / topic | 160 / 200 code points |
@@ -454,10 +454,10 @@ Compare option distinctness by NFC-normalizing and trimming outer whitespace for
 ### 8.2 Import pipeline
 
 ```text
-bounded raw source â†’ wrapper/token scan â†’ strict parse or allowlisted repair
-                   â†’ explicit repair review â†’ strict reparse + duplicate-key check
-                   â†’ schema validation â†’ semantic validation â†’ editable preview
-                   â†’ canonical save request â†’ server validation â†’ SQL transaction
+bounded raw source → wrapper/token scan → strict parse or allowlisted repair
+                   → explicit repair review → strict reparse + duplicate-key check
+                   → schema validation → semantic validation → editable preview
+                   → canonical save request → server validation → SQL transaction
 ```
 
 1. Keep the original source until save/discard and track source offsets for useful errors.
@@ -478,7 +478,7 @@ Prompt controls, copyable prompt text, schema, example, validator, and fixtures 
 
 Import preview, editor preview, player, and completed review use the same restricted renderer. Allow paragraphs/line breaks, emphasis/strong, ordered/unordered lists, inline code, and fenced code as text. Disable raw HTML, images/media, active links, remote fetching, math plugins, arbitrary components, and executable code. Links render as readable text; harmless unsupported notation remains readable.
 
-Do not use `dangerouslySetInnerHTML`. A syntax highlighter or Markdown plugin requires review against the same policy. Missing explanations show â€œNo explanation provided.â€ Add rendering tests for script/HTML attempts, remote image/link syntax, escaped text, Bangla, and fenced code; verify no unexpected network request occurs.
+Do not use `dangerouslySetInnerHTML`. A syntax highlighter or Markdown plugin requires review against the same policy. Missing explanations show “No explanation provided.” Add rendering tests for script/HTML attempts, remote image/link syntax, escaped text, Bangla, and fenced code; verify no unexpected network request occurs.
 
 ## 9. Identity, sessions, and authentication email
 
@@ -519,7 +519,7 @@ Verify raw-body signatures before trusting parsed instructions. Use provider eve
 
 Return hook success only after durable enqueue. Do not wait for SMTP in the hook, rely on process-memory queues, or launch an unawaited send after returning. A worker must distinguish an Auth row not yet visible from a permanently cancelled/obsolete job; retry within the token deadline rather than prematurely sending or dropping it.
 
-Baseline worker settings from TDD Â§3.2:
+Baseline worker settings from TDD §3.2:
 
 - Supabase scheduled invocation every minute when eligible work exists.
 - Maximum batch 10, at most two concurrent sends, 10-second send deadline, two-minute lease.
@@ -584,7 +584,7 @@ Use indexed SQL over canonical completed attempts. No aggregate table or event-s
 | Average attempt score | `AVG(100.0 * correct_count / total_count)` over those completed attempts |
 | Recent attempts | Completed attempts ordered by server completion time and UUID |
 | Per-quiz history/trend | Completed attempts across that quiz's modes and versions, labeled accordingly |
-| Collection coverage | `100 Ã— current quizzes with at least one completed attempt / current quiz count` |
+| Collection coverage | `100 × current quizzes with at least one completed attempt / current quiz count` |
 
 Regression fixtures must establish:
 
@@ -594,7 +594,7 @@ Regression fixtures must establish:
 - Moving a quiz moves its coverage/history context; editing content does not reset coverage.
 - Deleting a quiz immediately removes its results from learner-facing aggregates/history, even while physical purge is pending.
 
-Do not treat â€œaverage attempt scoreâ€ as verified subject mastery. Format dates in the learner's browser timezone; retain UTC values in storage and APIs.
+Do not treat “average attempt score” as verified subject mastery. Format dates in the learner's browser timezone; retain UTC values in storage and APIs.
 
 ### 11.2 Minimal first-party analytics
 
@@ -602,7 +602,7 @@ Record allowlisted `import_started`, `quiz_saved`, `attempt_started`, and `attem
 
 The client import-session UUID is account-scoped and rotates after 30 minutes of inactivity. Import-start is best-effort; document missing-client-event bias. Attribute only approved pseudonymous references, timestamps, mode, and schema/error codes where needed. Never record pasted content, questions, answers, keys, email bodies, passwords, or tokens. Do not add session replay or third-party content analytics.
 
-Pilot reports use `Asia/Dhaka` weeks, Mondayâ€“Sunday, and TDD Â§9.2 cohort definitions: weekly active completers; save plus first completion within seven days for activation; same-session import completion; matched attempt starts/completions; return in days 22â€“28; second attempt within 14 days for repeat practice. Use only matured observation windows and explain deletions/90-day retention. Learner aggregates and retained content-free product events can differ after quiz deletion; account deletion removes its events.
+Pilot reports use `Asia/Dhaka` weeks, Monday–Sunday, and TDD §9.2 cohort definitions: weekly active completers; save plus first completion within seven days for activation; same-session import completion; matched attempt starts/completions; return in days 22–28; second attempt within 14 days for repeat practice. Use only matured observation windows and explain deletions/90-day retention. Learner aggregates and retained content-free product events can differ after quiz deletion; account deletion removes its events.
 
 ## 12. Background jobs, deletion, and operational limits
 
@@ -703,7 +703,7 @@ Log request ID, route/action, duration, safe outcome code, deployment version, a
 
 Track save/submit failures, conflicts, rejected cross-owner calls, mail backlog age/retries, maintenance failures, latest successful backup, and actual capacity. Alert on repeated job failure, mail older than five minutes, and last successful backup older than 26 hours. Choose the operator notification destination at deployment and test it.
 
-Engineering acceptance targets under the TDD's controlled workload are p95 â‰¤1 second for library/progress/check, p95 â‰¤2 seconds for submit, below 1% unexpected server errors, and zero scoring/isolation/data-loss defects. Aim for usable â‰¤1-second validation of a 100-question import on a representative phone; use a Web Worker only if measurements justify it. Typical SMTP acceptance should be within two minutes; inbox delivery is measured separately.
+Engineering acceptance targets under the TDD's controlled workload are p95 ≤1 second for library/progress/check, p95 ≤2 seconds for submit, below 1% unexpected server errors, and zero scoring/isolation/data-loss defects. Aim for usable ≤1-second validation of a 100-question import on a representative phone; use a Web Worker only if measurements justify it. Typical SMTP acceptance should be within two minutes; inbox delivery is measured separately.
 
 ## 14. Environments, configuration, releases, and upgrades
 
@@ -784,7 +784,7 @@ Keep restore and live-provider checks distinct from local tests. Record exactly 
 
 1. Establish the requested behavior and applicable PRD requirement IDs; identify whether it is MVP work, a fix, or a later product feature.
 2. Inspect the actual implementation and find the owning feature, service, RPC, policies, tests, and runbook. Preserve unrelated user changes.
-3. List affected invariants from Â§2 and mutable/retry/concurrency states. Determine what remains authoritative on the server and what can be local.
+3. List affected invariants from §2 and mutable/retry/concurrency states. Determine what remains authoritative on the server and what can be local.
 4. Check for schema, DTO, import-format, hash, scoring, or storage-envelope compatibility implications.
 5. Proceed with routine implementation choices that preserve contracts. Resolve a genuinely missing requirement or conflicting product decision with the owner; do not ask for permission for every reversible engineering choice.
 
@@ -841,24 +841,24 @@ Before considering an implementation change complete:
 - [ ] New secrets/configuration/jobs have test isolation, bounded runtime, redacted logs, and operational documentation.
 - [ ] Architecture/TDD/schema/examples/prompts/decision records are updated where their contracts changed.
 
-Before opening registration, additionally satisfy TDD Â§16.2: real email setup, provider/version/region verification, bot protection, no account ceiling, measured load/accessibility, job alerts, seven-day encrypted backup capacity, deletion-journal replay, restore drill, and accurate privacy/deletion wording. No deployed behavior is established by this architecture document.
+Before opening registration, additionally satisfy TDD §16.2: real email setup, provider/version/region verification, bot protection, no account ceiling, measured load/accessibility, job alerts, seven-day encrypted backup capacity, deletion-journal replay, restore drill, and accurate privacy/deletion wording. No deployed behavior is established by this architecture document.
 
 ## 18. Requirement and design traceability
 
 | Work area | PRD | TDD | This guide |
 |---|---|---|---|
-| Identity and privacy | FR-ACC-01â€“06, FR-SET-01â€“03 | Â§3, Â§6, Â§10 | Â§3, Â§5â€“6, Â§9, Â§12 |
-| Collections | FR-COL-01â€“05 | Â§5â€“6, Â§9â€“10 | Â§4, Â§6â€“7, Â§11â€“12 |
-| Import and prompt | FR-IMP-01â€“09 | Â§4 | Â§5, Â§8, Â§15 |
-| Quiz authoring/history | FR-QUIZ-01â€“07 | Â§5â€“7, Â§10 | Â§6â€“8, Â§12 |
-| Player/recovery | FR-PLAY-01â€“08 | Â§6â€“8 | Â§5, Â§7, Â§10 |
-| Practice | FR-PRAC-01â€“05 | Â§7â€“8 | Â§5, Â§7, Â§10 |
-| Exam | FR-EXAM-01â€“04 | Â§6â€“7 | Â§5, Â§7, Â§10 |
-| Results | FR-RES-01â€“05 | Â§5, Â§7, Â§9 | Â§6â€“7, Â§11 |
-| Progress | FR-PROG-01â€“06 | Â§9 | Â§11, Â§15 |
-| Errors/accessibility/trust | Â§10â€“11 | Â§4, Â§8, Â§10, Â§14 | Â§5, Â§8â€“10, Â§15 |
-| Measurement | Â§2.3 | Â§9.2, Â§13 | Â§11, Â§13 |
-| Delivery/operations | Â§12â€“15 | Â§10â€“16 | Â§12â€“17 |
+| Identity and privacy | FR-ACC-01–06, FR-SET-01–03 | §3, §6, §10 | §3, §5–6, §9, §12 |
+| Collections | FR-COL-01–05 | §5–6, §9–10 | §4, §6–7, §11–12 |
+| Import and prompt | FR-IMP-01–09 | §4 | §5, §8, §15 |
+| Quiz authoring/history | FR-QUIZ-01–07 | §5–7, §10 | §6–8, §12 |
+| Player/recovery | FR-PLAY-01–08 | §6–8 | §5, §7, §10 |
+| Practice | FR-PRAC-01–05 | §7–8 | §5, §7, §10 |
+| Exam | FR-EXAM-01–04 | §6–7 | §5, §7, §10 |
+| Results | FR-RES-01–05 | §5, §7, §9 | §6–7, §11 |
+| Progress | FR-PROG-01–06 | §9 | §11, §15 |
+| Errors/accessibility/trust | §10–11 | §4, §8, §10, §14 | §5, §8–10, §15 |
+| Measurement | §2.3 | §9.2, §13 | §11, §13 |
+| Delivery/operations | §12–15 | §10–16 | §12–17 |
 
 FR-QUIZ-08 search remains a later-priority feature. Use the source documents for complete acceptance criteria; this table provides navigation rather than replacing them.
 
@@ -1020,6 +1020,6 @@ Private GitHub Free workflows use repository secrets on trusted main instead of
 unsupported private deployment-environment secrets. Backup/monitor schedules are
 explicitly disabled until their operating gates pass. MAINTENANCE_MODE=1 closes
 app/Auth/internal HTTP routes before session IO; provider isolation is additionally
-required. Migration 20261117122013 is additive and has been checked against the
+required. Migrations 20261117122013 and 20261117130809 are additive and have been checked against the
 isolated development database and fresh transactional schema replay. Preserve
 applied migration checksums and the version-1 archive reader.

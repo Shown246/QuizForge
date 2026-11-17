@@ -1,8 +1,8 @@
-ï»¿import { test, expect } from '@playwright/test';
+﻿import { test, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { admin } from '../../scripts/fixtures.mjs';
 import { connect } from '../../scripts/database.mjs';
-const importDocument = { schemaVersion: 1, title: 'à¦¬à¦¾à¦‚à¦²à¦¾ quiz', topic: 'Code', difficulty: 'mixed', questions: [{ text: 'à¦¬à¦¾à¦‚à¦²à¦¾ **question**\n```js\nconst x = 1;\n```', options: ['One','Two','Three'], correctAnswerIndex: 1 }] };
+const importDocument = { schemaVersion: 1, title: 'বাংলা quiz', topic: 'Code', difficulty: 'mixed', questions: [{ text: 'বাংলা **question**\n```js\nconst x = 1;\n```', options: ['One','Two','Three'], correctAnswerIndex: 1 }] };
 test('import repair, correction, tab recovery, uncertain save, library and stale editor journey', async ({ page }) => {
     test.setTimeout(90000);
     const password = randomUUID() + 'Aa1!'; const created = await admin().auth.admin.createUser({ email: `m2-${randomUUID()}@example.invalid`, password, email_confirm: true });
@@ -13,7 +13,7 @@ test('import repair, correction, tab recovery, uncertain save, library and stale
         const collectionResponse = await page.request.post('/api/v1/collections', { headers: { Origin: new URL(page.url()).origin, 'Idempotency-Key': randomUUID() }, data: { name: 'M2 library' } }); expect(collectionResponse.status()).toBe(201); const collectionId = (await collectionResponse.json()).data.id;
         await page.goto(`/quizzes/new?collection=${collectionId}`);
         await page.getByText('Prepare JSON with an external AI tool', { exact: true }).click();
-        await page.getByLabel('Prompt topic', { exact: true }).fill('à¦¬à¦¾à¦‚à¦²à¦¾ code');
+        await page.getByLabel('Prompt topic', { exact: true }).fill('বাংলা code');
         await page.getByLabel('Question count', { exact: true }).fill('101'); await expect(page.getByRole('button', { name: 'Copy prompt', exact: true })).toBeDisabled();
         await page.getByLabel('Question count', { exact: true }).fill('100');
         await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('unavailable')) } }); });
@@ -31,7 +31,7 @@ test('import repair, correction, tab recovery, uncertain save, library and stale
         let loseResponse = true;
         await page.route('**/api/v1/quizzes', async route => { if (route.request().method() === 'POST' && loseResponse) { loseResponse = false; await route.fetch(); await route.abort('failed'); } else await route.continue(); });
         await page.getByRole('button', { name: 'Save quiz', exact: true }).click(); await expect(page.getByText('Save outcome is uncertain.', { exact: false })).toBeVisible(); await page.getByRole('button', { name: 'Retry same save' }).click(); await expect(page).toHaveURL(/\/quizzes\/[0-9a-f-]+$/);
-        const id = page.url().split('/').pop()!; await expect(page.getByRole('heading', { name: 'à¦¬à¦¾à¦‚à¦²à¦¾ quiz', exact: true })).toBeVisible();
+        const id = page.url().split('/').pop()!; await expect(page.getByRole('heading', { name: 'বাংলা quiz', exact: true })).toBeVisible();
         const detail = await page.request.get(`/api/v1/quizzes/${id}`); expect(detail.headers()['cache-control']).toBe('private, no-store'); expect(JSON.stringify(await detail.json())).not.toContain('correctAnswerIndex');
         await page.getByLabel('Title', { exact: true }).fill('Renamed quiz'); await page.getByRole('button', { name: 'Save metadata', exact: true }).click(); await expect(page.getByRole('heading', { name: 'Renamed quiz', exact: true })).toBeVisible(); await expect(page.getByText('2 questions')).toHaveCount(0);
         await page.getByRole('link', { name: 'Edit questions', exact: true }).click(); await page.getByLabel('Question text', { exact: true }).fill('Local correction');

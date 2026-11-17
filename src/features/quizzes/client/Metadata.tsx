@@ -1,4 +1,4 @@
-ï»¿'use client';
+﻿'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Quiz } from '../server/service';
@@ -33,7 +33,7 @@ export function Metadata({ quiz, owner, collections }: { quiz: Quiz; owner: stri
         return () => {window.removeEventListener('quizforge:invalidate',invalidate);window.removeEventListener('beforeunload', warn); document.removeEventListener('click', navigate, true); };
     }, [dirty]);
     function update(value: Partial<State>) { setDirty(true); setState(s => ({ ...s, ...value })); }
-    if (!ready) return <p>Loading metadata draftâ€¦</p>;
+    if (!ready) return <p>Loading metadata draft…</p>;
     return <form onSubmit={async e => {
         e.preventDefault(); const action = state.pending ?? { key: crypto.randomUUID(), body: { title: state.title, collectionId: state.collectionId, topic: state.topic || null, difficulty: state.difficulty || null, expectedRevision: state.revision } }; update({ pending: action }); setBusy(true);
         try {

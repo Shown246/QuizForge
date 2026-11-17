@@ -1,4 +1,4 @@
-# QuizForge â€” Technical Design Document (TDD)
+# QuizForge — Technical Design Document (TDD)
 
 **Product:** QuizForge  
 **Document version:** 0.1  
@@ -10,7 +10,7 @@
 
 > This document defines how to implement the PRD. **Confirmed** decisions come from the design discussion. **Proposed default** identifies an engineering choice introduced in this draft. Unless labeled Confirmed or inherited from the PRD, implementation details below are proposed defaults. No application, service account, paid plan, or deployment has been created by this document.
 
-**Reading guide:** Decisions and scope (Â§1); architecture and accounts (Â§2â€“3); import format (Â§4); data and APIs (Â§5â€“6); quiz behavior and recovery (Â§7â€“8); progress (Â§9); security and operations (Â§10â€“13); tests, delivery, and launch (Â§14â€“17).
+**Reading guide:** Decisions and scope (§1); architecture and accounts (§2–3); import format (§4); data and APIs (§5–6); quiz behavior and recovery (§7–8); progress (§9); security and operations (§10–13); tests, delivery, and launch (§14–17).
 
 ## 1. Design outcome and scope
 
@@ -32,7 +32,7 @@ The PRD's exclusions continue to apply: no built-in AI generation, sharing, paym
 | D-04 | Managed PostgreSQL and authentication through Supabase | Confirmed: 4A |
 | D-05 | Email/password, email verification, and password recovery | Confirmed: 5A |
 | D-06 | Zero-based correct-answer index in imported JSON | Confirmed: 6B; index 1 means the second option |
-| D-07 | Repair a limited set of JSON syntax problems, with review | Confirmed: 7B; exact repair allowlist is proposed in Â§4 |
+| D-07 | Repair a limited set of JSON syntax problems, with review | Confirmed: 7B; exact repair allowlist is proposed in §4 |
 | D-08 | Immutable quiz versions, pinned when an attempt starts | Confirmed: 8A |
 | D-09 | Relational application records and JSONB question content per version | Confirmed: 9A |
 | D-10 | Server-side checking and scoring in both modes | Confirmed: 10A |
@@ -50,7 +50,7 @@ The PRD's exclusions continue to apply: no built-in AI generation, sharing, paym
 ### 1.2 Product behavior retained from the PRD
 
 - Each quiz belongs to one collection. Nonempty collections cannot be deleted.
-- Quizzes contain 1â€“100 questions, each with 2â€“6 distinct options and one correct answer. Explanations are optional.
+- Quizzes contain 1–100 questions, each with 2–6 distinct options and one correct answer. Explanations are optional.
 - Practice reveals feedback only after Check Answer and locks checked answers. Selected but unchecked answers are scored at final submission.
 - Exam hides feedback until submission and permits answer changes beforehand.
 - Correct answers earn one point; incorrect and unanswered questions earn zero. No negative marking.
@@ -130,7 +130,7 @@ docs/
 tests/e2e/
 ```
 
-Keep UI, application services, and database access separate within each module. Share pure validation and scoring specifications; authoritative scoring executes in the database transaction described in Â§7.
+Keep UI, application services, and database access separate within each module. Share pure validation and scoring specifications; authoritative scoring executes in the database transaction described in §7.
 
 ## 3. Identity, email, and access control
 
@@ -212,8 +212,8 @@ The normative structural contract is [quizforge-import.schema.json](./docs/quizf
 
 | Item | Proposed rule |
 |---|---|
-| Quiz size | 1â€“100 questions, inherited from PRD |
-| Options | 2â€“6 per question; nonblank and distinct |
+| Quiz size | 1–100 questions, inherited from PRD |
+| Options | 2–6 per question; nonblank and distinct |
 | Question text | Nonblank; at most 10,000 Unicode code points |
 | Option text | Nonblank; at most 2,000 code points |
 | Explanation | Optional; at most 10,000 code points; blank means no explanation |
@@ -299,7 +299,7 @@ All IDs are UUIDs unless specified. All timestamps are `timestamptz`, stored in 
 | `profiles` | `user_id` PK/FK to Auth, `status` (`active`, `deleting`), `registered_at`, `verified_at` nullable, `created_at`, `updated_at` | One per account; registration/verification copied from Auth; email/password remain in Auth; deletion or unverified state blocks study access |
 | `collections` | `id`, `owner_id`, `name`, `description`, `revision`, `create_key`, `create_hash`, timestamps | Unique `(owner_id, create_key)` and `(id, owner_id)`; normalized name nonblank; duplicate names allowed |
 | `quizzes` | `id`, `owner_id`, `collection_id`, `title`, `topic`, `difficulty`, `status` (`active`, `deleting`), `current_version_id`, `revision`, `create_key`, `create_hash`, timestamps | Exactly one same-owner collection and current version; unique `(id, owner_id)` and `(owner_id, create_key)` |
-| `quiz_versions` | `id`, `quiz_id`, `owner_id`, `version_number`, `schema_version`, `questions` JSONB, `question_count`, `content_hash`, `created_at` | Unique `(quiz_id, version_number)` and `(id, quiz_id, owner_id)`; immutable content; validated 1â€“100-question array |
+| `quiz_versions` | `id`, `quiz_id`, `owner_id`, `version_number`, `schema_version`, `questions` JSONB, `question_count`, `content_hash`, `created_at` | Unique `(quiz_id, version_number)` and `(id, quiz_id, owner_id)`; immutable content; validated 1–100-question array |
 | `attempts` | `id`, `owner_id`, `quiz_id`, `quiz_version_id`, `mode`, `status`, `start_key`, `start_hash`, `title_snapshot`, `started_at`, `expires_at`, `completed_at`, `submission_hash`, score counts, `scoring_version` | Mode `practice`/`exam`; status `in_progress`/`completed`/`expired`; one same-owner pinned version; unique `(owner_id, start_key)` |
 | `attempt_answers` | `attempt_id`, `owner_id`, `question_id`, `selected_option_index` nullable, `checked_at` nullable, `is_correct` nullable | PK `(attempt_id, question_id)`; same-owner attempt; question and index must exist in its version; only server writes |
 | `activity_events` | `id`, `owner_id`, `event_name`, `occurred_at`, `operation_id`, limited JSONB attributes | Unique event deduplication key; allowlisted names/attributes; never question text or answer keys |
@@ -377,21 +377,21 @@ The `/api/v1` prefix is omitted below. All UUIDs and request bodies are validate
 | `DELETE /collections/{id}` | Expected revision, request key | `204`; `409 COLLECTION_NOT_EMPTY` when applicable |
 | `GET /quizzes` | Optional collection ID, cursor, limit | Owned summaries: title, collection, question count, last attempt |
 | `POST /quizzes` | Title, collection ID, canonical import document, optional import session ID, request key | `201`, quiz ID, version ID, revision |
-| `GET /quizzes/{id}` | â€” | Metadata, current version ID/count, recent history; no question answer keys |
-| `GET /quizzes/{id}/editor` | â€” | Owner-only current content including answer key and revision |
+| `GET /quizzes/{id}` | — | Metadata, current version ID/count, recent history; no question answer keys |
+| `GET /quizzes/{id}/editor` | — | Owner-only current content including answer key and revision |
 | `PATCH /quizzes/{id}` | Title/collection/topic/difficulty, expected revision, request key | Updated metadata; no content version for metadata-only changes |
 | `POST /quizzes/{id}/versions` | Canonical question content, expected revision and version ID, request key | New immutable version and revised quiz; no-op for identical canonical content |
 | `DELETE /quizzes/{id}` | Expected revision, explicit confirmation, request key | `202`, deletion request ID; quiz/history immediately unavailable; purge follows journal persistence |
 | `GET /deletions/{id}` | Owner session | Owned quiz-deletion job state only; no deleted content |
 | `POST /quizzes/{id}/attempts` | Mode, expected version ID, request key | `201`, attempt ID, pinned version, expiry, safe player questions |
-| `GET /attempts/{id}` | â€” | In-progress safe payload plus server-checked state, or completed summary |
+| `GET /attempts/{id}` | — | In-progress safe payload plus server-checked state, or completed summary |
 | `POST /attempts/{id}/check` | Question ID, selected option index | Practice-only feedback and persisted lock; repeated same choice returns same result |
 | `POST /attempts/{id}/submit` | Full answer list, unanswered confirmation | One completed attempt result; safe to retry the identical payload |
-| `GET /attempts/{id}/results` | â€” | Completed result and full pinned review; `409 NOT_COMPLETED` otherwise |
+| `GET /attempts/{id}/results` | — | Completed result and full pinned review; `409 NOT_COMPLETED` otherwise |
 | `GET /quizzes/{id}/attempts` | Cursor, limit | Completed chronological history, mode, version, counts, score |
-| `GET /progress/summary` | â€” | Quiz/collection counts, completed attempts, average attempt score |
+| `GET /progress/summary` | — | Quiz/collection counts, completed attempts, average attempt score |
 | `GET /progress/recent` | Cursor, limit | Recent completed attempts |
-| `GET /collections/{id}/coverage` | â€” | Current quiz count, attempted count, percentage or empty state |
+| `GET /collections/{id}/coverage` | — | Current quiz count, attempted count, percentage or empty state |
 | `POST /activity/import-started` | Import-session UUID | Idempotent import-start event; no pasted content |
 
 Auth SDK operations handle signup, signin, signout, resend, and recovery with configured Supabase limits and bot protection. The Next.js callback establishes the server session and redirects to a fixed page. A callback link first presents an explicit Continue action before consuming the token, reducing accidental consumption by link scanners. Token-bearing pages have no third-party scripts, use `Referrer-Policy: no-referrer`, and redact URL queries from logs.
@@ -480,7 +480,7 @@ If the response is lost after commit, the unchanged retry or a subsequent GET re
 
 ### 7.5 Scoring examples and display
 
-`scorePercent = 100 Ã— correctCount / totalCount`.
+`scorePercent = 100 × correctCount / totalCount`.
 
 | Example | Correct | Incorrect | Unanswered | Result |
 |---|---:|---:|---:|---:|
@@ -517,7 +517,7 @@ Compute aggregates from completed attempts with indexed SQL queries; no material
 | Average attempt score | Arithmetic mean of each completed attempt's exact percentage |
 | Recent activity | Completed attempts ordered by completion time and ID |
 | Per-quiz history | Completed attempts for that quiz, including all versions and modes |
-| Collection coverage | 100 Ã— current quizzes in that collection with at least one completed attempt / current quiz count |
+| Collection coverage | 100 × current quizzes in that collection with at least one completed attempt / current quiz count |
 
 Example: a 1/1 attempt and a 1/9 attempt average to **55.6%**, not 20%. For an empty collection, coverage is `null` with an empty state; for no completed attempts, average score is `null`, not zero. One attempt gets a score, not a fabricated trend. Identify mode and version in history so learners can understand comparisons across edits and Practice/Exam sessions.
 
@@ -535,7 +535,7 @@ Implement the PRD metrics as follows:
 - **Activation:** registered users who both save a quiz and complete a first attempt within seven days; report only cohorts whose observation window is complete.
 - **Import completion:** learners with an import start and successful save in the same import session, divided by learners starting an import during the reporting period.
 - **Attempt completion:** completed starts / all starts, matched by attempt ID; show still-open observation windows separately.
-- **Week-4 return:** activated users completing an attempt during days 22â€“28 after signup, divided by eligible activated users.
+- **Week-4 return:** activated users completing an attempt during days 22–28 after signup, divided by eligible activated users.
 - **Repeat practice:** activated users completing a second attempt within 14 days of signup; this anchor is a proposed clarification of the PRD's measurement wording.
 
 Store timestamps in UTC; use `Asia/Dhaka` for pilot reporting weeks (Monday through Sunday) and the learner's browser timezone for displayed completion dates. Publish cohort exclusions, event retention, deletions, and missing-client-event limitations with internal metric reports. These reports measure activity, not verified subject mastery.
@@ -579,7 +579,7 @@ Account deletion proceeds as a retryable operation:
 
 1. Reauthenticate, show consequences, and record the explicit request.
 2. Mark the profile `deleting` under the account lock; deny study access immediately and sign out the client. Cancel unsent account mail and stop new writes.
-3. Persist a minimal deletion tombstone to the independent recovery journal described in Â§12. Remove the user's quizzes, attempts, collections, activity events, drafts where locally reachable, and operational payloads.
+3. Persist a minimal deletion tombstone to the independent recovery journal described in §12. Remove the user's quizzes, attempts, collections, activity events, drafts where locally reachable, and operational payloads.
 4. Delete the Supabase Auth identity through its administrative API. Do not claim one transaction spans PostgreSQL and the Auth administration service. Retry failures idempotently until both sides finish.
 5. Mark deletion completed only after live-data and identity removal succeed. Target completion within 24 hours; failed jobs require operator attention. Minimal non-content job status and UUID tombstones survive only for their documented operational retention.
 
@@ -734,7 +734,7 @@ These are implementation acceptance tests. They have **not** been run against an
 | Accessibility | Keyboard-only complete journey; focus after navigation/errors; radio labels; feedback announcements; color-independent results; readable chart/table values |
 | Browsers/layout | Current supported Chrome, Edge, Firefox, and Safari; Android Chrome and iOS Safari; narrow mobile through desktop layouts |
 
-Use property-based tests where they protect invariants: counts sum to total, scores stay in 0â€“100, answer indexes never exceed option bounds, and repairs never change string contents. Database concurrency and isolation tests must run with realistic roles and separate connections. UI-only mocks do not prove transaction correctness.
+Use property-based tests where they protect invariants: counts sum to total, scores stay in 0–100, answer indexes never exceed option bounds, and repairs never change string contents. Database concurrency and isolation tests must run with realistic roles and separate connections. UI-only mocks do not prove transaction correctness.
 
 ## 15. PRD traceability and delivery sequence
 
@@ -742,17 +742,17 @@ Use property-based tests where they protect invariants: counts sum to total, sco
 
 | PRD requirement group | Design coverage | Principal acceptance evidence |
 |---|---|---|
-| FR-ACC-01â€“06; FR-SET-01â€“03 | Â§3, Â§6, Â§10 | Verified signup/recovery, owner isolation, deletion lifecycle |
-| FR-COL-01â€“05 | Â§5, Â§6, Â§9 | CRUD, nonempty deletion guard, membership/coverage |
-| FR-IMP-01â€“09 | Â§4 | Matching prompt/schema/sample, repairs, corrections, atomic save |
-| FR-QUIZ-01â€“07 | Â§5â€“7, Â§10 | Library, editing/moves, immutable history, deletion |
-| FR-PLAY-01â€“08 | Â§6â€“8 | Navigation, separate attempts, saved results, loss/recovery messaging |
-| FR-PRAC-01â€“05 | Â§7â€“8 | Server checks/locks and final evaluation of unchecked choices |
-| FR-EXAM-01â€“04 | Â§6â€“7 | No early feedback, editable choices, confirmed submission |
-| FR-RES-01â€“05 | Â§5, Â§7, Â§9 | Persistent exact results, full pinned review, retry |
-| FR-PROG-01â€“06 | Â§9 | Correct averages, coverage, history, and empty states |
-| PRD Â§10â€“11 | Â§4, Â§8, Â§10, Â§14 | Error handling, trust, mobile access, accessibility |
-| PRD measurement framework | Â§9.2, Â§13 | Defined events/cohorts and operational feedback |
+| FR-ACC-01–06; FR-SET-01–03 | §3, §6, §10 | Verified signup/recovery, owner isolation, deletion lifecycle |
+| FR-COL-01–05 | §5, §6, §9 | CRUD, nonempty deletion guard, membership/coverage |
+| FR-IMP-01–09 | §4 | Matching prompt/schema/sample, repairs, corrections, atomic save |
+| FR-QUIZ-01–07 | §5–7, §10 | Library, editing/moves, immutable history, deletion |
+| FR-PLAY-01–08 | §6–8 | Navigation, separate attempts, saved results, loss/recovery messaging |
+| FR-PRAC-01–05 | §7–8 | Server checks/locks and final evaluation of unchecked choices |
+| FR-EXAM-01–04 | §6–7 | No early feedback, editable choices, confirmed submission |
+| FR-RES-01–05 | §5, §7, §9 | Persistent exact results, full pinned review, retry |
+| FR-PROG-01–06 | §9 | Correct averages, coverage, history, and empty states |
+| PRD §10–11 | §4, §8, §10, §14 | Error handling, trust, mobile access, accessibility |
+| PRD measurement framework | §9.2, §13 | Defined events/cohorts and operational feedback |
 
 FR-QUIZ-08 (search) remains P1 and is not added to launch scope. The diagram and interface list describe implementation components, not extra product features.
 
@@ -760,12 +760,12 @@ FR-QUIZ-08 (search) remains P1 and is not added to launch scope. The diagram and
 
 | Milestone | Engineering scope | Exit condition |
 |---|---|---|
-| M0 â€” Foundation | Next.js setup, local/preview environments, migrations, role boundary, CI, import contract | Reproducible build; isolation test proves denial by default |
-| M1 â€” Workspace | Supabase email/password, Nodemailer/Gmail hook/outbox, account controls, collections | Real verification/recovery tested; collection journeys work |
-| M2 â€” Quiz creation | Strict import and repairs, preview/editor, immutable versions, library | Representative valid/invalid inputs complete import-to-library flow |
-| M3 â€” Attempts | Player, transactional checks/submission, retries, refresh recovery | Both modes pass correctness and concurrency scenarios |
-| M4 â€” History/progress | Pinned review, metrics, collection coverage, deletion | Editing/moving/deleting respects historical and aggregate semantics |
-| M5 â€” Pilot readiness | Load/accessibility checks, jobs, monitoring, encrypted backups, restore drill | Launch checklist satisfied within free-service constraints |
+| M0 — Foundation | Next.js setup, local/preview environments, migrations, role boundary, CI, import contract | Reproducible build; isolation test proves denial by default |
+| M1 — Workspace | Supabase email/password, Nodemailer/Gmail hook/outbox, account controls, collections | Real verification/recovery tested; collection journeys work |
+| M2 — Quiz creation | Strict import and repairs, preview/editor, immutable versions, library | Representative valid/invalid inputs complete import-to-library flow |
+| M3 — Attempts | Player, transactional checks/submission, retries, refresh recovery | Both modes pass correctness and concurrency scenarios |
+| M4 — History/progress | Pinned review, metrics, collection coverage, deletion | Editing/moving/deleting respects historical and aggregate semantics |
+| M5 — Pilot readiness | Load/accessibility checks, jobs, monitoring, encrypted backups, restore drill | Launch checklist satisfied within free-service constraints |
 
 No development dates or effort estimates are asserted. Validate the riskiest integrations early: Gmail delivery through the queued hook, restrictive database roles/RLS, transaction races, and complete backup restoration.
 
@@ -804,7 +804,7 @@ They are documented concretely so development can be reviewed without another ro
 
 The PRD attachment and workspace copy matched by SHA-256 when this draft was prepared. The PRD itself is unchanged. This TDD is a new project artifact, with a separate external-import schema and worked example.
 
-**Document checks completed:** The schema passed JSON Schema 2020-12 meta-validation and 62 structural/example/boundary checks, including every answer-index range for 2â€“6 options. All three embedded JSON blocks parsed; local file links, section references, and the twenty decision records were checked. These checks do not implement or test the parser repairs, semantic normalization, proposed JavaScript validator integration, database functions, or deployed application.
+**Document checks completed:** The schema passed JSON Schema 2020-12 meta-validation and 62 structural/example/boundary checks, including every answer-index range for 2–6 options. All three embedded JSON blocks parsed; local file links, section references, and the twenty decision records were checked. These checks do not implement or test the parser repairs, semantic normalization, proposed JavaScript validator integration, database functions, or deployed application.
 
 Provider capabilities cited in the relevant sections were checked on 16 November 2026. Pricing, limits, SDK behavior, available regions, and service eligibility must be rechecked before implementation/deployment. Citations support provider facts; the design defaults and workload targets are this document's engineering proposals.
 
@@ -812,4 +812,4 @@ The accompanying JSON Schema is the structural source of truth for imports. Vali
 
 Follow the installed Supabase server-side client guidance for session refresh and verification rather than copying outdated middleware examples. [Supabase SSR integration](https://supabase.com/docs/guides/auth/server-side/creating-a-client?queryGroups=framework&framework=nextjs)
 
-**Implementation status:** Design and schema artifacts only. Application behavior, service integration, load, accessibility, and disaster recovery remain to be implemented and verified against Â§14â€“16.
+**Implementation status:** Design and schema artifacts only. Application behavior, service integration, load, accessibility, and disaster recovery remain to be implemented and verified against §14–16.

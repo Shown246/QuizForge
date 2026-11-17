@@ -21,3 +21,9 @@ it('requires a recent verified backup receipt and uses snapshot cutoff for the h
     await rpc({operation:'backup-failure'});await rpc({operation:'backup-failure'});status=await rpc({operation:'snapshot'});expect(status.heartbeats.find((h:{name:string})=>h.name==='backup').failureCount).toBe(2);
     await db.query('savepoint invalid');await expect(rpc({operation:'backup-success',snapshotAt:'infinity',receiptDigest:'a'.repeat(64)})).rejects.toMatchObject({code:'PT422'});await db.query('rollback to savepoint invalid');
 }));
+it('expires seven-day counters during scheduled retention without requiring new learner traffic',()=>transaction(async()=>{
+    await db.query("insert into app_private.operational_metrics(day,action,outcome) values((now() at time zone 'UTC')::date-7,'attempt_check','invalid'),((now() at time zone 'UTC')::date,'attempt_check','invalid') on conflict do nothing");
+    await db.query('set local role quizforge_operator');await db.query('select app_private.retention_slice()');await db.query('reset role');
+    expect((await db.query("select count(*)::int n from app_private.operational_metrics where day<=(now() at time zone 'UTC')::date-7")).rows[0].n).toBe(0);
+    expect((await db.query("select count(*)::int n from app_private.operational_metrics where day=(now() at time zone 'UTC')::date and action='attempt_check' and outcome='invalid'")).rows[0].n).toBe(1);
+}));

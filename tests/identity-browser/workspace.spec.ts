@@ -11,8 +11,8 @@ test('verified login, collection create/edit/delete and sign-out clear reachable
         await page.goto('/sign-in'); await page.getByLabel('Email', { exact: true }).fill(owner.email!); await page.getByLabel('Password', { exact: true }).fill(password); await page.getByRole('button', { name: 'Sign in', exact: true }).click();
         await expect(page).toHaveURL(/\/dashboard$/); await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
         await page.getByRole('link', { name: 'Collections', exact: true }).click(); await page.getByRole('link', { name: 'Create collection', exact: true }).click();
-        await page.getByLabel('Name', { exact: true }).fill('à¦¬à¦¾à¦‚à¦²à¦¾ ðŸ§ '); await page.getByLabel('Description', { exact: true }).fill('Private study'); await page.getByRole('button', { name: 'Create collection', exact: true }).click();
-        await expect(page.getByRole('heading', { name: 'à¦¬à¦¾à¦‚à¦²à¦¾ ðŸ§ ', exact: true })).toBeVisible();
+        await page.getByLabel('Name', { exact: true }).fill('বাংলা 🧠'); await page.getByLabel('Description', { exact: true }).fill('Private study'); await page.getByRole('button', { name: 'Create collection', exact: true }).click();
+        await expect(page.getByRole('heading', { name: 'বাংলা 🧠', exact: true })).toBeVisible();
         await page.getByLabel('Name', { exact: true }).fill('Renamed collection'); await page.getByRole('button', { name: 'Save changes', exact: true }).click(); await expect(page.getByRole('heading', { name: 'Renamed collection', exact: true })).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await page.getByRole('checkbox').check(); await page.getByRole('button', { name: 'Delete collection', exact: true }).click(); await expect(page).toHaveURL(/\/collections$/);

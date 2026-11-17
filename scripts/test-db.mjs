@@ -55,7 +55,7 @@ try {
         assert.equal(result.rows[0].text, text);
         assert.equal(result.rows[0].hash, hash);
     } });
-    await test('SQL canonical content validates counts, indexes, NFC and unknown fields', async () => { const question = { text: 'à¦¬à¦¾à¦‚à¦²à¦¾', options: ['a', 'b'], correctAnswerIndex: 0 }; for (const [q, valid] of [[question, true], [{ ...question, correctAnswerIndex: 2 }, false], [{ ...question, correctAnswerIndex: 0.5 }, false], [{ ...question, options: ['Ã©', ' e\u0301 '] }, false], [{ ...question, score: 1 }, false], [{ ...question, text: '\u00a0' }, false]])
+    await test('SQL canonical content validates counts, indexes, NFC and unknown fields', async () => { const question = { text: 'বাংলা', options: ['a', 'b'], correctAnswerIndex: 0 }; for (const [q, valid] of [[question, true], [{ ...question, correctAnswerIndex: 2 }, false], [{ ...question, correctAnswerIndex: 0.5 }, false], [{ ...question, options: ['é', ' e\u0301 '] }, false], [{ ...question, score: 1 }, false], [{ ...question, text: '\u00a0' }, false]])
         assert.equal((await db.query('select app_private.valid_questions($1::jsonb,false) as valid', [JSON.stringify([q])])).rows[0].valid, valid); for (const n of [0, 1, 100, 101])
         assert.equal((await db.query('select app_private.valid_questions($1::jsonb,false) as valid', [JSON.stringify(Array.from({ length: n }, () => question))])).rows[0].valid, n === 1 || n === 100); });
     await test('ownership FKs, deferred first version, immutability, pinned answers and counts', async () => {

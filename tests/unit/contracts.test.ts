@@ -4,7 +4,7 @@ import hashFixtures from '../fixtures/hash-v1.json';
 import { validateImport, codePoints } from '../../src/features/import/domain/contract';
 import { parseImport } from '../../src/features/import/domain/parse';
 import { canonical, contentPayload, digest } from '../../src/lib/validation/canonical';
-const question = { text: 'à¦¬à¦¾à¦‚à¦²à¦¾ ðŸ˜€', options: ['à¦à¦•', 'à¦¦à§à¦‡'], correctAnswerIndex: 0 };
+const question = { text: 'বাংলা 😀', options: ['এক', 'দুই'], correctAnswerIndex: 0 };
 describe('canonical import contract', () => {
     it('accepts the published example and 1/100, rejects 0/101 questions', () => { expect(validateImport(example).valid).toBe(true); for (const n of [0, 1, 100, 101])
         expect(validateImport({ schemaVersion: 1, questions: Array.from({ length: n }, () => question) }).valid).toBe(n === 1 || n === 100); });
@@ -13,7 +13,7 @@ describe('canonical import contract', () => {
             const q = { ...question, options: Array.from({ length: n }, (_, i) => String(i)), correctAnswerIndex: index };
             expect(validateImport({ schemaVersion: 1, questions: [q] }).valid).toBe(n >= 2 && n <= 6 && typeof index === 'number' && Number.isInteger(index) && index >= 0 && index < n);
         } });
-    it('preserves Unicode and compares NFC/trim case-sensitively', () => { expect(codePoints('ðŸ˜€')).toBe(1); expect(validateImport({ schemaVersion: 1, questions: [{ ...question, options: ['Ã©', ' e\u0301 '] }] }).valid).toBe(false); expect(validateImport({ schemaVersion: 1, questions: [{ ...question, options: ['A', 'a'] }] }).valid).toBe(true); });
+    it('preserves Unicode and compares NFC/trim case-sensitively', () => { expect(codePoints('😀')).toBe(1); expect(validateImport({ schemaVersion: 1, questions: [{ ...question, options: ['é', ' e\u0301 '] }] }).valid).toBe(false); expect(validateImport({ schemaVersion: 1, questions: [{ ...question, options: ['A', 'a'] }] }).valid).toBe(true); });
     it('rejects unknown fields, blanks and overlong fields; limits displayed issues', () => { expect(validateImport({ ...example, owner_id: 'x' }).valid).toBe(false); for (const text of ['\u00a0', 'x'.repeat(10001)])
         expect(validateImport({ schemaVersion: 1, questions: [{ ...question, text }] }).valid).toBe(false); const invalid = validateImport({ schemaVersion: 1, questions: Array.from({ length: 100 }, () => ({ text: '', options: [], correctAnswerIndex: -1 })) }); expect(invalid.total).toBeGreaterThan(50); expect(invalid.issues).toHaveLength(50); });
     it('rejects raw byte/depth limits before parsing', () => { expect(parseImport(' '.repeat(2097153)).errors.length).toBeGreaterThan(0); expect(parseImport('['.repeat(13) + '0' + ']'.repeat(13)).errors[0].message).toContain('depth'); });

@@ -36,6 +36,6 @@ export function DeleteControls({ owner, quiz }: { owner: string; quiz?: { id: st
             <h2 id={heading}>Permanently delete {kind}?</h2><p>{quiz?'This removes this quiz, all its versions, and all associated attempts and results.':'This removes your account, collections, quizzes, attempts and results, and signs you out.'} There is no undo.</p>
             <p>Access stops as soon as the request commits. Purge runs in the background, with a target of 24 hours. Earlier encrypted backups expire within seven days. Minimal deletion tombstones remain for 14 days; provider logs follow provider retention.</p>
             <label><input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} disabled={busy}/>I understand this deletion is permanent</label>
-            <p role="status">{notice}</p><button disabled={!confirmed || busy} onClick={remove}>{busy?'Requesting deletionâ€¦':'Confirm permanent deletion'}</button>{' '}<button disabled={busy} onClick={() => modal.current?.close()}>Cancel</button>
+            <p role="status">{notice}</p><button disabled={!confirmed || busy} onClick={remove}>{busy?'Requesting deletion…':'Confirm permanent deletion'}</button>{' '}<button disabled={busy} onClick={() => modal.current?.close()}>Cancel</button>
         </dialog></section>;
 }

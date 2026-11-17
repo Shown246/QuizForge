@@ -37,7 +37,7 @@ describe('encrypted account emails', () => {
 });
 describe('collection envelopes', () => {
     it('validates Unicode code points, revisions, keys and rejects unknown fields', () => {
-        expect(collectionInput({ name: 'ðŸ§ '.repeat(120) }, randomUUID(), 'create').name).toHaveLength(240);
+        expect(collectionInput({ name: '🧠'.repeat(120) }, randomUUID(), 'create').name).toHaveLength(240);
         for (const value of [{ name: ' ' }, { name: 'a'.repeat(121) }, { name: 'x', owner: randomUUID() }, { name: 'x', description: 'a'.repeat(2001) }]) expect(() => collectionInput(value, randomUUID(), 'create')).toThrow();
         expect(() => collectionInput({ name: 'x', expectedRevision: 1.5 }, randomUUID(), 'patch')).toThrow();
         expect(() => collectionInput({ expectedRevision: 1 }, 'forged', 'delete')).toThrow();

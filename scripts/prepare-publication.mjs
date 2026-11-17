@@ -13,6 +13,12 @@ const secrets=['SUPABASE_ADMIN_KEY','SUPABASE_DB_URL','AUTH_EMAIL_HOOK_SECRET','
 const files=[];
 for(const filename of paths.sort()){const bytes=await readFile(filename);const content=bytes.toString('utf8');if(!Buffer.from(content).equals(bytes))throw new Error('Non-text source asset requires review.');if(secrets.some(secret=>content.includes(secret)) || /AGE-SECRET-KEY-[A-Z0-9]+/.test(content))throw new Error('Source secret audit failed: '+filename);files.push({path:filename.replaceAll('\\','/'),mode:'100644',type:'blob',content});}
 const json=JSON.stringify(files);await mkdir('.local/publication',{recursive:true,mode:0o700});await writeFile('.local/publication/source.json',json,{mode:0o600});
-const chunks=[];for(let i=0;i<json.length;i+=40000){const filename=`.local/publication/chunk-${chunks.length}.json`;await writeFile(filename,JSON.stringify(json.slice(i,i+40000)),{mode:0o600});chunks.push(filename);}
-await writeFile('.local/publication/manifest.json',JSON.stringify({files:files.length,bytes:Buffer.byteLength(json),sha256:createHash('sha256').update(json).digest('hex'),chunks}),{mode:0o600});
+// ASCII-only outer framing survives Windows shell code pages; JSON decoding
+// recovers every original UTF-16 code unit before the API receives UTF-8 text.
+const chunks=[];for(let i=0;i<json.length;i+=40000){const filename=`.local/publication/chunk-${chunks.length}.json`;await writeFile(filename,JSON.stringify(json.slice(i,i+40000)).replace(/[\u007f-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')),{mode:0o600});chunks.push(filename);}
+function objectHash(type,bytes){return createHash('sha1').update(type+' '+bytes.length+'\0').update(bytes).digest();}
+const tree={};for(const f of files){const parts=f.path.split('/');const name=parts.pop();let node=tree;for(const part of parts)node=node[part]??={};node[name]=objectHash('blob',Buffer.from(f.content,'utf8'));}
+function treeHash(node){const entries=Object.entries(node).sort(([an,av],[bn,bv])=>Buffer.compare(Buffer.from(an+(Buffer.isBuffer(av)?'':'/')),Buffer.from(bn+(Buffer.isBuffer(bv)?'':'/'))));return objectHash('tree',Buffer.concat(entries.map(([name,value])=>Buffer.concat([Buffer.from((Buffer.isBuffer(value)?'100644':'40000')+' '+name+'\0'),Buffer.isBuffer(value)?value:treeHash(value)]))));}
+const gitTree=treeHash(tree).toString('hex');
+await writeFile('.local/publication/manifest.json',JSON.stringify({files:files.length,bytes:Buffer.byteLength(json),sha256:createHash('sha256').update(json).digest('hex'),gitTree,chunks}),{mode:0o600});
 console.log(JSON.stringify({files:files.length,bytes:Buffer.byteLength(json),chunks:chunks.length,secretAudit:'passed',directory:path.resolve('.local/publication')}));

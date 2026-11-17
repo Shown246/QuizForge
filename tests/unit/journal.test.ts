@@ -29,5 +29,5 @@ it('never accepts a corrupted or ambiguously persisted journal; retains fourteen
 });
 it('requires a separate valid journal configuration and formats null and exact means',async () => {
     await setup();vi.stubEnv('DELETION_JOURNAL_DIRECTORY',process.cwd());expect(()=>localJournal()).toThrow('outside');vi.stubEnv('NODE_ENV','production');expect(()=>localJournal()).toThrow('unavailable');
-    expect(percentage(null)).toBe('â€”');expect(percentage(0)).toBe('0%');expect(percentage((100+100/9)/2)).toBe('55.6%');
+    expect(percentage(null)).toBe('—');expect(percentage(0)).toBe('0%');expect(percentage((100+100/9)/2)).toBe('55.6%');
 });

@@ -21,5 +21,5 @@ export function TokenLanding() {
             if (!response.ok) { setMessage(body.error.message); token.current = undefined; return; }
             invalidateAccount(); window.location.replace(body.data.redirect);
         } catch { setMessage('Connection unavailable. Please retry Continue.'); } finally { setBusy(false); }
-    }}>{busy ? 'Checking linkâ€¦' : 'Continue'}</button><p><Link href="/verify-email">New verification link</Link> Â· <Link href="/recover">New recovery link</Link></p></>;
+    }}>{busy ? 'Checking link…' : 'Continue'}</button><p><Link href="/verify-email">New verification link</Link> · <Link href="/recover">New recovery link</Link></p></>;
 }

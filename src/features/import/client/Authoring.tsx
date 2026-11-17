@@ -1,4 +1,4 @@
-ï»¿'use client';
+﻿'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -55,7 +55,7 @@ export function Authoring({ owner, collections, initialCollection = '', quiz }: 
     const validation = validateImport(canonicalDocument);
     async function save() {
         const pending = draft.pending ?? { key: crypto.randomUUID(), body: quiz ? { document: canonicalDocument, expectedRevision: draft.revision, baseVersionId: draft.versionId } : { title: draft.title, collectionId: draft.collectionId, document: canonicalDocument, ...(draft.importSession ? { importSessionId: draft.importSession.id } : {}) } };
-        update({ pending }); setBusy(true); setNotice('SavingÃ¢â‚¬Â¦');
+        update({ pending }); setBusy(true); setNotice('Savingâ€¦');
         try {
             const response = await fetch(quiz ? `/api/v1/quizzes/${quiz.id}/versions` : '/api/v1/quizzes', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': pending.key, 'X-QuizForge-Account': owner }, body: JSON.stringify(pending.body) });
             const result = await response.json();
@@ -67,7 +67,7 @@ export function Authoring({ owner, collections, initialCollection = '', quiz }: 
         } catch { setNotice('Save outcome is uncertain. Your request is retained. Retry the same save to resolve it.'); }
         finally { setBusy(false); }
     }
-    if (!ready) return <p role="status">Loading private draftÃ¢â‚¬Â¦</p>;
+    if (!ready) return <p role="status">Loading private draftâ€¦</p>;
     return <><p role="status">{notice}</p>{!storage && <p role="alert">Refresh recovery is unavailable. Keep this tab open and copy your work before leaving.</p>}
         {!quiz && <Prompt/>}<fieldset disabled={busy || !!draft.pending}><legend>{quiz ? 'Edit saved questions' : 'Import quiz'}</legend>
         {!quiz && <><label>Quiz title<input value={draft.title} onChange={e => update({ title: e.target.value })}/></label><label>Collection<select value={draft.collectionId} onChange={e => update({ collectionId: e.target.value })}><option value="">Choose a collection</option>{collections.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label><Link href="/collections/new" target="_blank">Create a collection in another tab</Link><p>Refresh this page after creating a collection to restore your draft and update the choices.</p></>}

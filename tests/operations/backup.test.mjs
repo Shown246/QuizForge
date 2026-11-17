@@ -24,7 +24,7 @@ test('real snapshot preserves IDs/history/versions and retry protection, encrypt
         await db.query('set local role authenticated');await db.query("select set_config('request.jwt.claims',$1,true)",[JSON.stringify({sub:users[0].id,role:'authenticated'})]);
         const rpc=async(name,input)=>(await db.query(`select public.${name}($1::jsonb) as data`,[JSON.stringify(input)])).rows[0].data;
         const collection=(await rpc('quizforge_collections',{operation:'create',key:randomUUID(),name:'Backup fixture'})).data;
-        const q=(await rpc('quizforge_quizzes',{operation:'create',key:randomUUID(),collectionId:collection.id,title:'Original à¦¬à¦¾à¦‚à¦²à¦¾',document:{schemaVersion:1,questions:[{text:'à¦¬à¦¾à¦‚à¦²à¦¾ eÌ',options:['A','B'],correctAnswerIndex:0}]}})).data;
+        const q=(await rpc('quizforge_quizzes',{operation:'create',key:randomUUID(),collectionId:collection.id,title:'Original বাংলা',document:{schemaVersion:1,questions:[{text:'বাংলা é',options:['A','B'],correctAnswerIndex:0}]}})).data;
         const a=(await rpc('quizforge_attempts',{operation:'start',key:randomUUID(),id:q.id,expectedVersionId:q.versionId,mode:'exam'})).data;
         await rpc('quizforge_attempts',{operation:'submit',id:a.id,confirmUnanswered:true,answers:a.questions.map(x=>({questionId:x.id,selectedOptionIndex:0}))});
         const expired=(await rpc('quizforge_attempts',{operation:'start',key:randomUUID(),id:q.id,expectedVersionId:q.versionId,mode:'practice'})).data;
