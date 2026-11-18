@@ -2,6 +2,24 @@
 
 ## Capacity work — 18 November 2026
 
+**Final verification:** Both jobs in [CI run 44222502354](https://github.com/Shown246/QuizForge/actions/runs/44222502354)
+pass against `8d574fec211394bc5b61ff1da9e986626a885373` after workload cleanup,
+including application checks, database boundaries/integration, encrypted export,
+generated types, production build and desktop/mobile identity journeys. The final
+handoff commit changes documentation only. QA-04 and OPS-03 are complete; M5 remains
+incomplete because load targets fail, live email is owner-deferred, natural backup
+execution is unobserved, and global journal/recovery and operator gates remain.
+
+**Handoff update:** Full-workload private backup [44164344551](https://github.com/Shown246/QuizForge/actions/runs/44164344551)
+passes on source `8d574fec211394bc5b61ff1da9e986626a885373`. Artifact 14365277061
+contains 17,423,200 ciphertext bytes, snapshot 2026-11-17 20:00:37.979 UTC,
+expires 24 November 20:03:18 UTC. Stored ZIP/cipher hashes, decryption, 39 migrations
+and all counts pass, including 2,000 quizzes, 4,086 versions, 20,729 attempts and
+414,500 answers. Confirmed heartbeat and runner cleanup pass. Metadata verified
+on its first read; the earlier generic verification failure's cause is unproven.
+This is a capacity fixture archive, not a production recovery point or another
+clean-target restore. First natural scheduled execution still needs evidence.
+
 QA-04 is complete: guarded isolated generation verified 100 synthetic owners,
 2,000 quizzes, 4,000 versions, 20,000 completed attempts and 400,000 answers.
 Actual hosted mixed scenarios assert scores/progress, immutable review, response
@@ -59,7 +77,10 @@ acceptance remains unmet. Source/runtime checkpoint `6b98df3` is published; the
 queued-backup/workflow refinement and measured evidence are published at `56be604`.
 Database CI and backups now share a non-canceling `queue: max` concurrency group;
 the real representative backup waits behind database checks, avoiding catalog/export
-overlap. Final CI and private archive read-back remain in progress.
+overlap. Private archive read-back is now complete. All 100 marked load identities
+and their quizzes/attempts/answers have been removed and zero remaining fixture rows
+verified; two retained deletion-journal records remain. Final manual CI runs against
+the unchanged source revision after cleanup. Earlier status statements below are historical.
 
 Development deployment `dpl_F3CGfoANaCuuShGnWL5YJEp4CA1G` is READY in Mumbai,
 matching the actual source DB. Actual protected HTTP preflight confirms learner

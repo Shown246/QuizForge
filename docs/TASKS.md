@@ -1018,7 +1018,7 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 - [ ] Complete
 
-**Owner:** Codex · **State:** IN_PROGRESS · Actual manual private backup runs 44098558421 and 44101609406 pass upload/download/hash/retention/heartbeat and local decryption. Owner confirms an independent key copy, GitHub $0.28/$12 included compute and rounded 0/0.5 GB storage. BACKUPS_ENABLED=true is owner-enabled; MONITORING_ENABLED remains unset. Full-workload local archive measures 16,771,326 bytes; owner updated the private secret to 20 MiB/archive and a 400 MB artifact allocation. Full-workload private upload and actual scheduled-run evidence remain required; see [capacity evidence](./runbooks/CAPACITY_2026-11-18.md).
+**Owner:** Codex · **State:** IN_PROGRESS · Actual manual private backup runs 44098558421 and 44101609406 pass upload/download/hash/retention/heartbeat and local decryption. Owner confirms an independent key copy, GitHub $0.28/$12 included compute and rounded 0/0.5 GB storage. BACKUPS_ENABLED=true is owner-enabled; MONITORING_ENABLED remains unset. Full-workload local archive measures 16,771,326 bytes; owner updated the private secret to 20 MiB/archive and a 400 MB artifact allocation. Full-workload private run 44164344551 passes upload/read-back/heartbeat and local decryption (17,423,200 ciphertext bytes); actual scheduled-run evidence remains required; see [capacity evidence](./runbooks/CAPACITY_2026-11-18.md).
 
 **Kind:** EXTERNAL · **Depends on:** OPS-01, OPS-03
 
@@ -1112,7 +1112,7 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 - [ ] Complete
 
-**Owner:** Codex · **State:** IN_PROGRESS · The second real hosted 900-second run retained all ten learners, completing 481 cycles with zero failed scoring/isolation/data-loss assertions. It still fails: 80/4,745 unexpected requests (1.686%) and p95 read/check/submit 5,929/2,415/7,936 ms. Ordinary 100-question hosted mobile-emulated repaint is 115–239 ms; exact 2 MiB input remains slow. Test project is paused and original bypass revoked. Representative private backup proof is in progress. OPS-07/live email prerequisites remain owner-deferred. [Evidence](./runbooks/CAPACITY_2026-11-18.md).
+**Owner:** Codex · **State:** IN_PROGRESS · The second real hosted 900-second run retained all ten learners, completing 481 cycles with zero failed scoring/isolation/data-loss assertions. It still fails: 80/4,745 unexpected requests (1.686%) and p95 read/check/submit 5,929/2,415/7,936 ms. Ordinary 100-question hosted mobile-emulated repaint is 115–239 ms; exact 2 MiB input remains slow. Test project is paused and original bypass revoked. Representative private backup run 44164344551 and local decryption pass; all 100 load fixtures are cleaned. OPS-07/live email prerequisites remain owner-deferred. [Evidence](./runbooks/CAPACITY_2026-11-18.md).
 
 **Kind:** VERIFY · **Depends on:** QA-04, OPS-07
 
