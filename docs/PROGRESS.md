@@ -1,5 +1,9 @@
 # Implementation progress
 
+Active QA-05 follow-up: [performance investigation checkpoint](runbooks/PERFORMANCE_INVESTIGATION.md)
+records bounded API/SQL probes, cleanup, measured IO wait and the next experiment.
+These diagnostics do not complete QA-05 or change the passing handoff/CI evidence.
+
 ## Capacity work — 18 November 2026
 
 **Final verification:** Both jobs in [CI run 44222502354](https://github.com/Shown246/QuizForge/actions/runs/44222502354)

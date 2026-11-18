@@ -1112,6 +1112,13 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 - [ ] Complete
 
+**Latest investigation:** Three bounded probes isolate a mutation-path slowdown
+with active swap paging, even without Vercel or the large dataset. Limiting four
+in-flight diagnostic calls improves progress p95 from 8,989 to 966 ms and submit/retry
+to 1,283 ms; check remains 1,102 ms. All thirty temporary identities are cleaned.
+A reversible managed Data API pool-size experiment is prepared; MCP/dashboard
+automation cannot change that setting. [Checkpoint and next action](./runbooks/PERFORMANCE_INVESTIGATION.md).
+
 **Owner:** Codex · **State:** IN_PROGRESS · The second real hosted 900-second run retained all ten learners, completing 481 cycles with zero failed scoring/isolation/data-loss assertions. It still fails: 80/4,745 unexpected requests (1.686%) and p95 read/check/submit 5,929/2,415/7,936 ms. Ordinary 100-question hosted mobile-emulated repaint is 115–239 ms; exact 2 MiB input remains slow. Test project is paused and original bypass revoked. Representative private backup run 44164344551 and local decryption pass; all 100 load fixtures are cleaned. OPS-07/live email prerequisites remain owner-deferred. [Evidence](./runbooks/CAPACITY_2026-11-18.md).
 
 **Kind:** VERIFY · **Depends on:** QA-04, OPS-07
