@@ -12,6 +12,13 @@ This is the starting point for implementing or upgrading QuizForge. It translate
 
 ## 1. Authority and how to use this guide
 
+**Guest-mode amendment (18 November 2026):** The owner approved a local-only
+guest workspace with full study features and fixed seven-day data retention.
+Guest checking/scoring/recovery are browser-local exceptions to INV-02/06/07/14;
+account verification, database isolation and server scoring stay unchanged.
+See [ADR 0002](./adr/0002-local-guest-workspace.md) for expiry, tab concurrency,
+auth-transition deletion and browser cleanup limits.
+
 ### 1.1 Sources of truth
 
 | Source | Authority |
@@ -455,18 +462,19 @@ Compare option distinctness by NFC-normalizing and trimming outer whitespace for
 
 ```text
 bounded raw source → wrapper/token scan → strict parse or allowlisted repair
-                   → explicit repair review → strict reparse + duplicate-key check
-                   → schema validation → semantic validation → editable preview
+                   → strict reparse + duplicate-key check
+                   → schema validation → semantic validation
                    → canonical save request → server validation → SQL transaction
+                   → Practice attempt for the saved version
 ```
 
 1. Keep the original source until save/discard and track source offsets for useful errors.
 2. Accept a leading BOM, surrounding whitespace, and a single complete outer fence with empty or `json` language. Do not remove fences inside strings.
 3. Try strict parsing. On failure, allow only removal of trailing commas and JavaScript line/block comments outside strings, using scanner/AST tokens.
-4. Show corrected source and a repair report. Require explicit acceptance of repairs before preview. Residual parse errors block preview/save.
+4. Apply allowlisted repairs in Create Quiz and report successful repairs. Residual parsing errors block save and Practice. The saved-quiz editor requires acceptance when replacing content from repaired JSON.
 5. Validate structure and semantics; present stable paths such as `questions[2].correctAnswerIndex`, useful question numbers, and bounded issue output.
-6. Preview every question and its correct option. Keep the draft on validation/save/network failure and reuse the save key for unchanged retries.
-7. Send the approved canonical document. Revalidate on the server and in the canonical SQL mutation contract.
+6. Save the validated document to the selected collection and revalidate it on the server and in the canonical SQL mutation contract.
+7. Open Practice for the saved version. Preserve the draft and retry key through save and start failures. Once save succeeds, use the saved quiz ID to retry starting Practice. For guests, save and start within the same browser-storage transaction.
 
 Do not repair truncation, missing brackets/fields/options/answers, invalid indexes, mixed schemas, single-quoted strings, or unquoted names. Never use `eval`, an AI service, or unrestricted regex replacement over source strings.
 
@@ -476,7 +484,7 @@ Prompt controls, copyable prompt text, schema, example, validator, and fixtures 
 
 ### 8.3 One rendering policy
 
-Import preview, editor preview, player, and completed review use the same restricted renderer. Allow paragraphs/line breaks, emphasis/strong, ordered/unordered lists, inline code, and fenced code as text. Disable raw HTML, images/media, active links, remote fetching, math plugins, arbitrary components, and executable code. Links render as readable text; harmless unsupported notation remains readable.
+Saved-quiz editor preview, player, and completed review use the same restricted renderer. Allow paragraphs/line breaks, emphasis/strong, ordered/unordered lists, inline code, and fenced code as text. Disable raw HTML, images/media, active links, remote fetching, math plugins, arbitrary components, and executable code. Links render as readable text; harmless unsupported notation remains readable.
 
 Do not use `dangerouslySetInnerHTML`. A syntax highlighter or Markdown plugin requires review against the same policy. Missing explanations show “No explanation provided.” Add rendering tests for script/HTML attempts, remote image/link syntax, escaped text, Bangla, and fenced code; verify no unexpected network request occurs.
 

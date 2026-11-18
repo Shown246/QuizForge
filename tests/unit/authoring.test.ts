@@ -20,6 +20,15 @@ describe('authoring contracts', () => {
         const duplicates = '{' + Array.from({ length: 60 }, () => '"a":0').join(',') + '}';
         const result = parseImport(duplicates); expect(result.total).toBe(59); expect(result.errors).toHaveLength(50);
     });
+    it('automatically repairs JSON formatting while preserving the quiz content and answer index', () => {
+        const document = { schemaVersion: 1, questions: [{ text: 'Is "/* text */" a comment?', options: ['https://example.invalid', 'Only outside strings'], correctAnswerIndex: 1 }] };
+        const source = JSON.stringify(document).replace(/}$/, ', /* formatting only */ }');
+        const repaired = parseImport(source, true);
+        expect(repaired.repairs.map(repair => repair.kind)).toEqual(['comment', 'trailing-comma']);
+        expect(repaired.document).toEqual(document);
+        expect(parseImport(source.slice(0, -1), true).document).toBeUndefined();
+        expect(parseImport(JSON.stringify(document).replace('"correctAnswerIndex":1', '"correctAnswerIndex":2'), true).document).toBeUndefined();
+    });
     it('isolates owners and handles corrupt, oversized and unavailable tab storage', () => {
         const data = new Map<string, string>(); vi.stubGlobal('sessionStorage', { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => data.set(k,v), removeItem: (k: string) => data.delete(k) });
         const valid = (v: unknown): v is string => typeof v === 'string';

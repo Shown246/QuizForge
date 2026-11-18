@@ -14,6 +14,13 @@
 
 ## 1. Design outcome and scope
 
+**Owner-approved amendment, 18 November 2026:** Guest users may use all study
+features without registration. Their workspace stays in browser storage, with
+each item expiring seven days after creation, and is deleted on successful
+sign-in/registration. Guest validation/checking/scoring are browser-local
+exceptions to D-10/D-12 and the verified-account baseline; account behavior is
+unchanged. See [ADR 0002](./adr/0002-local-guest-workspace.md) for the full contract.
+
 Build a responsive Next.js application using TypeScript, Supabase PostgreSQL, and Supabase Auth. A learner imports externally generated JSON, reviews and corrects it, organizes saved quizzes, completes Practice or Exam attempts, and reviews progress. The server controls answer checking, answer locks, scoring, and persistence. Immutable quiz versions keep historical and in-progress attempts stable after edits.
 
 The pilot uses free services, targets learners in Bangladesh and nearby South Asian countries, and allows **open registration without an application-imposed account-count cap**. The earlier 100-account / 10-simultaneous-learner figures are **initial test targets**, not registration limits or capacity guarantees. User content remains private even though registration is open.
@@ -32,7 +39,7 @@ The PRD's exclusions continue to apply: no built-in AI generation, sharing, paym
 | D-04 | Managed PostgreSQL and authentication through Supabase | Confirmed: 4A |
 | D-05 | Email/password, email verification, and password recovery | Confirmed: 5A |
 | D-06 | Zero-based correct-answer index in imported JSON | Confirmed: 6B; index 1 means the second option |
-| D-07 | Repair a limited set of JSON syntax problems, with review | Confirmed: 7B; exact repair allowlist is proposed in §4 |
+| D-07 | Automatically repair a limited set of JSON syntax problems in Create Quiz | Owner amendment: see the repair allowlist in §4 |
 | D-08 | Immutable quiz versions, pinned when an attempt starts | Confirmed: 8A |
 | D-09 | Relational application records and JSONB question content per version | Confirmed: 9A |
 | D-10 | Server-side checking and scoring in both modes | Confirmed: 10A |
@@ -233,16 +240,18 @@ Validate in the browser for immediate feedback and again on the server before pe
 1. Preserve the original pasted source in the editor.
 2. Accept a leading UTF-8 BOM, surrounding whitespace, and a **single complete outer Markdown fence** whose language is empty or `json`. Record the source-offset mapping for error messages. Do not strip code fences embedded inside question strings.
 3. Parse strictly. If this fails, permit only removal of trailing commas and JavaScript-style line/block comments **outside strings**, using token-aware scanning.
-4. Present a repair report and corrected source for review. The user must accept repairs before continuing to the quiz preview. Preserve the original as a selectable source until save or discard.
-5. Reparse corrected text strictly, reject duplicate keys, then validate against schema and semantic rules. Any residual parsing error blocks preview/save.
+4. Reparse corrected text strictly, reject duplicate keys, then validate against schema and semantic rules. Any residual error blocks starting Practice. Preserve the original source until save or discard.
+5. Apply allowlisted repairs automatically in Create Quiz and report them when the document is valid. Replacing content through the saved-quiz editor still requires repair acceptance.
 
 Do not repair missing questions/options/answers, invalid answer indexes, mixed schemas, truncated JSON, missing brackets, single-quoted strings, or unquoted field names in v1. Do not use `eval`, execute imported code, call an AI service, or run unrestricted regex replacement over string contents. This narrow allowlist implements D-07 while keeping corrections reviewable.
 
-### 4.4 Preview and editing
+### 4.4 Starting Practice and editing saved quizzes
 
-Use one renderer for import preview, editor preview, quiz player, and result review. The preview lists every question and correct answer before save. Editing options preserves their order. If an edit removes the chosen correct option, mark the question invalid and require an explicit replacement; do not silently select another answer. Reordering updates the answer index deliberately. Questions receive server-generated IDs when a version is saved.
+Create Quiz saves the validated document to the selected collection and opens the existing Practice player directly. The title defaults to the imported title or “Imported quiz.” The first view of the questions is the player. Feedback appears after the learner checks a selected answer or submits the attempt.
 
-The server accepts only the approved canonical document, not a browser claim that validation passed. A successful save creates the quiz, its first version, and collection membership in one transaction. A failed save retains the user's draft and offers retry using the same request key.
+The saved-quiz editor, player, and result review use the shared renderer. In the saved-quiz editor, removing the chosen correct option requires an explicit replacement. Reordering updates the answer index deliberately. Questions receive server-generated IDs when a version is saved.
+
+The server validates the canonical document and saves the quiz, first version, and collection membership in one transaction. The subsequent Practice start uses the returned quiz and version IDs. The tab draft preserves the save or start request for idempotent retry. Guests save the quiz and start Practice in one browser-storage transaction.
 
 ### 4.5 Markdown policy
 

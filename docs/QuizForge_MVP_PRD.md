@@ -15,6 +15,15 @@
 
 ## 1. Product overview
 
+**Owner-approved guest scope, 18 November 2026:** Visitors can select Continue as
+guest on the homepage or sign-in page and use all study features. Quizzes,
+collections, drafts, unfinished answers, results/history and preferences stay
+only in that browser and survive closing it. Each item's retention is seven
+days from creation, without extension on visits or edits. Signing in or
+registering deletes guest work and starts the account workspace fresh; there is
+no transfer. A Clear guest data control is available. Expired content is removed
+when the browser can next run cleanup. See [the guest contract](./adr/0002-local-guest-workspace.md).
+
 ### 1.1 Product vision
 
 **QuizForge is a personal learning and interview-preparation platform that turns AI-generated multiple-choice questions into reusable quizzes and helps people improve through practice, review, and progress tracking.**
@@ -142,7 +151,7 @@ Monitor user-reported inaccuracies, import confusion, abandoned quizzes, and los
 |---|---|---|---|
 | Accounts | Sign up, sign in/out, recover account, account deletion | Additional sign-in choices | Team and organization accounts |
 | Collections | Create, rename, view, delete empty collections | Reorder/customize collections | Nested collections |
-| Quiz import | Copyable AI prompt, paste JSON, validation, preview, correction, save | Import local files; more flexible pasted formats | Direct AI generation; document-to-quiz |
+| Quiz import | Copyable AI prompt, paste JSON, validation, automatic formatting repairs, save and start Practice | Import local files; more flexible pasted formats | Direct AI generation; document-to-quiz |
 | Quiz library | View, rename, move, edit, and delete quizzes | Search, duplicate, tags | Public quiz library |
 | Quiz taking | Practice and Exam modes, question navigation, submission | Timers, question shuffling, resume unfinished attempts | Adaptive assessment |
 | Results | Score, answer review, explanations, retry | Practice only incorrect questions, bookmarks | Advanced learning recommendations |
@@ -165,7 +174,7 @@ The following are **not** part of v1:
 
 ### 4.4 Scope guardrail
 
-**The complete MVP learning loop is:** **Create account → Organize → Import → Preview → Save → Practice → Review → Track → Retry.** A new feature should be added to v1 only if it meaningfully improves this loop or is necessary for user trust and safety.
+**The complete MVP learning loop is:** **Create account → Organize → Import → Save and start Practice → Review → Track → Retry.** A new feature should be added to v1 only if it meaningfully improves this loop or is necessary for user trust and safety.
 
 ---
 
@@ -199,11 +208,10 @@ The product uses these **user-facing concepts**. This section describes product 
 3. Sees a helpful empty state and creates a collection, such as “Accounting Interview Prep.”
 4. Opens **Create Quiz** and copies a suggested AI prompt.
 5. Uses an external AI assistant to create MCQs and copies the JSON response.
-6. Pastes the content into QuizForge and resolves any validation errors.
-7. Reviews the questions and correct answers; corrects content if needed.
-8. Names the quiz, assigns the collection, and saves it.
-9. Starts Practice Mode and completes the quiz.
-10. Reviews the score, correct answers, and explanations.
+6. Pastes the content into QuizForge. QuizForge fixes supported formatting errors and flags any remaining issues.
+7. Chooses a collection and selects **Save and start Practice**.
+8. Answers the questions and submits the quiz.
+9. Reviews the score, correct answers, and explanations.
 
 **Successful outcome:** A saved quiz and completed attempt are visible when the learner returns.
 
@@ -301,7 +309,7 @@ The IDs in this section identify **product requirements** for design review and 
 | FR-IMP-03 | P0 | Learners can paste generated JSON into a clearly labeled import area. |
 | FR-IMP-04 | P0 | Imports containing a single surrounding Markdown code fence are accepted without requiring manual cleanup. |
 | FR-IMP-05 | P0 | Invalid or unsupported content produces understandable, actionable error messages. |
-| FR-IMP-06 | P0 | Learners can preview every question and make corrections before saving. |
+| FR-IMP-06 | P0 | QuizForge automatically repairs supported formatting errors. Create Quiz opens Practice directly so learners first see questions in the player. |
 | FR-IMP-07 | P0 | Learners can provide a quiz title and choose a collection before saving. |
 | FR-IMP-08 | P0 | Successfully saved quizzes can immediately be found in the library and taken. |
 | FR-IMP-09 | P0 | Importing content does not require QuizForge to contact or connect to the user's AI provider. |
@@ -318,11 +326,11 @@ The IDs in this section identify **product requirements** for design review and 
 
 **Acceptance criteria**
 
-- A sample response produced using the built-in prompt can be pasted, previewed, and saved.
-- Content with missing questions, too few options, no valid correct answer, or malformed JSON cannot be saved.
+- A sample response produced using the built-in prompt can be pasted, saved, and taken in Practice.
+- Saving requires valid quiz content with questions, enough options, and valid answer indexes. Formatting errors beyond the repair allowlist block saving.
 - Error messages identify the affected question or part of the content whenever possible.
 - The learner can correct an invalid import without losing all pasted content.
-- The preview accurately reflects the question wording, option order, and correct answer that will be saved.
+- Practice preserves the imported question wording and option order. Answer feedback appears after checking a selection or submitting.
 - An unobtrusive note reminds users that AI-generated answers may be inaccurate and should be reviewed.
 
 **Boundary:** The exact JSON field names, format specification, schema versioning, parsing strategy, and validation implementation are defined in the **TDD**, not this PRD. The user-facing prompt and examples must match the final supported format.
@@ -492,7 +500,7 @@ The authenticated platform should offer:
 | Returning-user dashboard | Key counts, recent quizzes, attempts, and next actions |
 | Collections list | View, create, rename, and delete collections |
 | Collection detail | Collection description, quizzes, basic coverage, add/create quiz action |
-| Create quiz / Import | Reusable AI prompt, paste area, validation results, preview, save actions |
+| Create quiz / Import | Reusable AI prompt, paste area, validation results, save and start Practice |
 | Quiz editor | Update quiz title, metadata, questions, options, answers, and explanations |
 | My Quizzes | View saved quizzes and their collection/attempt summaries |
 | Quiz detail | Question count, Practice/Exam actions, history, manage actions |
@@ -531,7 +539,7 @@ The product should provide an easy-to-copy prompt that lets learners specify:
 
 QuizForge checks that the imported content is **usable as a quiz**, not that every answer is objectively true. Therefore:
 
-- Preview must allow learners to inspect and correct answers.
+- The saved-quiz editor allows learners to inspect and correct answers.
 - A brief reminder should encourage reviewing AI-generated content before relying on it.
 - Explanations should be shown when available, but must not be presented as independently verified by QuizForge.
 - Incorrect answer keys discovered later must be editable without changing the meaning of past results.
@@ -636,7 +644,7 @@ The TDD will define the implementation choices needed to satisfy the user-facing
 
 | Risk | Product impact | Product response |
 |---|---|---|
-| AI produces incorrect questions or answer keys | Learners may study inaccurate information | Editable preview, accuracy reminder, helpful explanations, correction after saving |
+| AI produces incorrect questions or answer keys | Learners may study inaccurate information | Accuracy reminder, helpful explanations, correction after saving |
 | JSON feels too technical | Users abandon import | Copyable prompts, simple guidance, understandable validation errors |
 | The app feels like a one-time converter | Low repeat engagement | Saved library, retries, results, meaningful progress views |
 | Quiz editing changes what old scores mean | Learner trust erodes | Preserve historical attempt content and results |
@@ -655,7 +663,7 @@ These are **product delivery milestones**, not an engineering schedule. No dates
 | Milestone | User-visible outcome | Exit condition |
 |---|---|---|
 | M1 — Workspace | Learner can register, sign in, and organize collections | Account and collection journeys are understandable and consistent |
-| M2 — Quiz creation | Learner can use the prompt, paste JSON, correct errors, preview, and save | Complete import-to-library journey succeeds with representative content |
+| M2 — Quiz creation | Learner can use the prompt, paste JSON, resolve validation errors, and start Practice | Complete import-to-Practice journey succeeds with representative content |
 | M3 — Quiz experience | Learner can complete Practice and Exam modes | Navigation, answer feedback, submission, and results behave as defined |
 | M4 — Learning history | Learner can revisit quizzes, attempts, and progress | History is accurate, meaningful, and remains valid after quiz edits |
 | M5 — MVP readiness | Entire product is reliable and usable | Release acceptance checklist is satisfied across supported devices |
@@ -683,7 +691,7 @@ These are **product delivery milestones**, not an engineering schedule. No dates
 ### Import and library
 
 - [ ] The prompt explains how to obtain QuizForge-compatible MCQs from an external AI assistant.
-- [ ] A valid AI-generated quiz can be pasted, previewed, corrected, and saved.
+- [ ] A valid AI-generated quiz can be pasted, saved, and opened directly in Practice.
 - [ ] Invalid or unsupported imports show understandable errors and preserve work for correction.
 - [ ] A saved quiz appears in the correct collection and the overall quiz library.
 - [ ] A learner can rename, move, edit, and delete a quiz with the expected confirmations.

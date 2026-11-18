@@ -11,6 +11,26 @@ Use this file to choose, execute, and track small implementation tasks. [ARCHITE
 
 ## 1. How to use this plan
 
+### GUEST-01 — Local guest study workspace
+
+- [x] Complete
+
+**Owner:** Codex · **Kind:** CODE · **Evidence:** Implemented and verified locally
+18 November 2026; see the guest section in [PROGRESS.md](./PROGRESS.md).
+
+**Scope:** Owner-approved amendment: all study features in a browser-local
+workspace; collections, quizzes, drafts, answers, results/history and preferences
+expire seven days after their creation. Browser restart recovery, fixed deadlines,
+cross-tab writes/clearing, explicit entry links and deletion on successful
+registration/sign-in. No guest identity, study API write or database migration.
+See [ADR 0002](./adr/0002-local-guest-workspace.md).
+
+**Verify:** Unit scoring/expiry/storage tests; desktop/mobile guest journeys;
+no guest study API requests; failed/successful auth boundaries; typecheck, lint,
+production build and dependency boundaries. All pass; actual evidence follows
+in PROGRESS. Auth success responses in the guest suite are mocked; this does
+not claim hosted registration/email acceptance or a deployment.
+
 ### 1.1 Task records and status
 
 Every task has a stable ID, completion checkbox, kind, explicit prerequisites, intended output, and acceptance evidence. An unchecked task is unfinished. Add an **Owner**, **State** (`IN_PROGRESS` or `BLOCKED`), and short note when claiming work; check the box only when the task meets its acceptance criteria. Preserve IDs when reordering tasks.
@@ -485,6 +505,16 @@ Local Supabase, synthetic data, and email capture support development while exte
 ## 5. M2 — Import, authoring, and library
 
 **Read:** PRD FR-IMP/FR-QUIZ; TDD §4–6; ARCHITECTURE §7–8. Reuse CON validators/renderer/hash rules; the UI never certifies that its own content is valid.
+
+### IMP-08 — Start Practice directly from Create Quiz
+
+- [x] Complete
+
+**Deliver:** Validate pasted JSON and automatically apply the existing token-aware repairs. Show remaining errors with the original source available for correction. Save to the selected collection and open Practice without an authoring preview. Keep question editing available from the library for saved quizzes.
+
+**Verify:** Desktop and mobile Create Quiz flows cover malformed and repairable imports, answer visibility, scores, and results. Signed-in tests also exercise separate save and start retries and draft recovery. This task supersedes the Create Quiz preview and repair-acceptance steps in CON-02, IMP-02, IMP-03, IMP-05, and IMP-07.
+
+**Evidence:** 53 unit tests and eight Playwright tests passed across guest and signed-in flows. See [PROGRESS.md](./PROGRESS.md).
 
 ### IMP-01 — Build the copyable prompt and example experience
 

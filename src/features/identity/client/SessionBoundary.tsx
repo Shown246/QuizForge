@@ -2,9 +2,11 @@
 import { useEffect, useState } from 'react';
 import { clearPrivateState, watchInvalidation } from './invalidation';
 import { allowTabWrites } from '../../../lib/storage/tab';
+import { clearGuestData } from '../../guest/client/storage';
 export function SessionBoundary({ owner }: { owner: string }) {
     const [expired, setExpired] = useState(false);
     useEffect(() => {
+        clearGuestData();
         try {
             if (sessionStorage.getItem('quizforge:owner') !== owner) clearPrivateState();
             sessionStorage.setItem('quizforge:owner', owner);

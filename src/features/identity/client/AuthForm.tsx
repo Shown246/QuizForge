@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { invalidateAccount } from './invalidation';
 import { Captcha } from './Captcha';
+import { clearGuestData } from '../../guest/client/storage';
 type Action = 'sign-up' | 'sign-in' | 'resend' | 'recovery' | 'reset' | 'reauthenticate' | 'sign-out';
 export function AuthForm({ action }: { action: Action }) {
     const [busy, setBusy] = useState(false);
@@ -20,6 +21,7 @@ export function AuthForm({ action }: { action: Action }) {
             const response = await fetch(`/api/auth/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(values) });
             const body = await response.json();
             if (!response.ok) { setMessage(body.error.message); if (response.status === 429) setCooldown(60); return; }
+            if (action === 'sign-in' || action === 'sign-up') clearGuestData();
             if (['sign-out', 'reset'].includes(action)) invalidateAccount();
             if (action === 'sign-in') {
                 try { if (sessionStorage.getItem('quizforge:owner') && sessionStorage.getItem('quizforge:owner') !== body.data.owner) invalidateAccount(); } catch { invalidateAccount(); }

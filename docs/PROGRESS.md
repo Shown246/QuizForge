@@ -1,5 +1,89 @@
 # Implementation progress
 
+## Create Quiz to Practice — 18 November 2026
+
+IMP-08 connects Create Quiz to the existing Practice player for signed-in and
+guest users. Pasted JSON is validated and safely repaired for comments and
+trailing commas. A complete outer Markdown fence is accepted. Unsupported
+syntax and invalid quiz data block saving and show errors beside the original
+source. The imported title is used by default, with “Imported quiz” as a
+fallback. Save and start Practice opens the saved version directly, with
+feedback on Check Answer and a full results review after submission.
+
+Signed-in users can retry an uncertain save or Practice start with the same
+request key. Once the save returns successfully, retrying starts on that saved
+quiz without creating a second copy. Guests save and start in one local
+storage transaction. The library still provides editing for saved quizzes.
+
+Verification passed for the production build, typecheck, lint, dependency
+boundaries, and all 53 unit tests. Playwright passed six guest and two signed-in
+tests across desktop Chromium and Pixel 7 emulation. The signed-in journey
+used the isolated development project and exercised lost responses for both
+save and start, a reload before retry, answer visibility, scoring, and
+editing a saved quiz.
+
+## Guest workspace — 18 November 2026
+
+Completed GUEST-01, the owner's approved full-study guest mode. Homepage and
+sign-in links open `/guest`, a separate browser workspace with collection
+create/edit/delete and coverage; import repairs, question editing/preview and
+quiz metadata/moves/deletion; Practice checks/locks, Exam revision, unanswered
+submission confirmation, resume after closing/reloading, historical result
+review, arithmetic-mean progress, preferred mode and confirmed data clearing.
+Existing parsing/schema, question editor, Markdown, prompt and score formatting
+are reused. No new dependency, database migration, anonymous Auth user, study
+API request, guest activity event or server-scored guest result is introduced.
+
+One validated localStorage envelope retains creation timestamps per item, with
+fixed seven-day deadlines. Editing a quiz keeps its deadline, while attempts pin
+independent title/content/version snapshots. Collection expiry moves younger
+quizzes to Recovered quizzes without extending their life. Quiz expiry/deletion
+also removes associated attempts. Preferences/drafts expire independently.
+Cleanup happens before writes and on entry, with thirty-second cleanup while
+open. Expired data cannot be used; physical removal while the browser is closed
+is impossible and happens on the next persisted visit. This is explained in UI
+and [ADR 0002](./adr/0002-local-guest-workspace.md), with the PRD/TDD/architecture
+amendments recorded explicitly.
+
+Web Locks serialize tab transactions against the newest envelope. Session
+checks prevent cleared tabs from recreating work. Checks include the displayed
+question/choice, so another tab's navigation cannot check a different question;
+stale changed choices are rejected. Storage events update other tabs. Successful
+registration/sign-in, token confirmation and authenticated workspace entry clear
+guest data; failed sign-in retains it. Quota/unsupported/corrupt storage and
+expired/conflicting resources show actionable errors instead of reporting false
+saves. Editor source and copyable JSON remain available after write failures.
+
+Verification against the final production build:
+
+- `npm test`: 52 tests pass in 13 files, including 11 new guest cases covering
+  mode behavior, score counts/mean, snapshot/revision safety, expiry boundaries,
+  recovered collections, deletion, malformed/draft envelopes, serialized writes,
+  clearing/stale-session protection, quota errors and cross-tab check targeting.
+- `npm run test:e2e`: all 10 cases pass on desktop Chromium and Pixel 7. Six new
+  guest runs cover import/edit, Practice/Exam disclosure and locking, recovery,
+  pinned review after editing, exact progress, preferences, tab clearing,
+  fixed expiry and successful/failed auth transitions. The complete study
+  journey asserts zero `/api/v1/` requests. Four existing public smoke cases
+  still pass, including anonymous API denial and navigation/no external requests.
+- Guest auth boundary tests mock success/failure HTTP replies, intentionally
+  avoiding creation of real accounts or dependence on hosted email. They prove
+  client cleanup; no new real-provider auth acceptance is claimed.
+- `npm run build`, `npm run typecheck`, `npm run lint` and
+  `npm run check:boundaries` pass. `npm run check:browser-secrets` audits 37 final
+  browser assets without operational credentials.
+
+Initial browser runs exposed an async controlled-radio reset; selection now
+updates immediately while locking storage and rolls back on a failed save.
+The suite also needed a narrower alert selector for Next's route announcer,
+and a fixture name was changed to avoid shadowing the browser document in a
+type-checked assertion. Final results above supersede those failed runs.
+
+No hosted database changes, deployment, commit or PR are claimed. Guest data is
+device/browser-local, readable through browser tools and removable by browser
+storage eviction; it has no server integrity or backup guarantee. The unchanged
+account/hosted integration suite was not rerun for this local-only feature.
+
 ## Managed-pool performance result — 18 November 2026
 
 The owner set the development Data API pool to **four**, verified as four request

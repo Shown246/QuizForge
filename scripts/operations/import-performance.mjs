@@ -32,8 +32,7 @@ try{
             await page.evaluate(()=>{window.__qfTiming={started:null,paint:null};const capture=event=>{if(event.target?.getAttribute('aria-label')!=='JSON source')return;window.__qfTiming.started=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>{window.__qfTiming.paint=performance.now();}));window.removeEventListener('input',capture,true);window.removeEventListener('paste',capture,true);};window.addEventListener('input',capture,true);window.addEventListener('paste',capture,true);});
             await source(JSON.stringify(document),name==='exact_2MiB');
             await page.waitForFunction(()=>window.__qfTiming?.paint!==null,undefined,{timeout:30000});
-            await page.getByRole('button',{name:'Review and edit questions',exact:true}).waitFor({state:'visible',timeout:30000});
-            if(!(await page.getByRole('button',{name:'Review and edit questions',exact:true}).isEnabled()))throw new Error('Boundary import was not valid.');
+            await page.getByText('100 questions ready for Practice.',{exact:true}).waitFor({state:'visible',timeout:30000});
             measurements.push({fixture:name,sample,serializedBytes:Buffer.byteLength(JSON.stringify(document)),inputToPaintMs:await page.evaluate(()=>window.__qfTiming.paint-window.__qfTiming.started),validationReadyMs:await page.evaluate(()=>performance.now()-window.__qfTiming.started)});
         }
     }
@@ -44,9 +43,10 @@ try{
     // never replace the final valid source or authorize a stale document.
     await source(JSON.stringify({...boundary,schemaVersion:2}),true);
     await source(JSON.stringify(ordinary));
-    await page.getByRole('button',{name:'Review and edit questions',exact:true}).waitFor({state:'visible'});
+    const validationReady=page.getByText('100 questions ready for Practice.',{exact:true});
+    await validationReady.waitFor({state:'visible'});
     await page.waitForTimeout(8000);
-    if(!(await page.getByRole('button',{name:'Review and edit questions',exact:true}).isEnabled()))throw new Error('Stale validation replaced the latest source.');
+    if(!await validationReady.isVisible())throw new Error('Stale validation replaced the latest source.');
     await page.evaluate(()=>{window.__qfOriginalWorker=window.Worker;window.Worker=function(){throw new Error('Controlled unavailable worker.');};});
     await source(JSON.stringify(boundary),true);
     await page.getByText('Background validation is unavailable.',{exact:false}).waitFor();
