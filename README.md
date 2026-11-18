@@ -220,7 +220,8 @@ MONITORING_ENABLED=true and trusted main, in addition to verified keys/secrets/f
 as proof of a completed operational setup. Actual Gmail delivery, global independent
 replay coverage, scheduled execution and remaining free-account/release gates
 remain pending. The owner confirmed alert notification delivery. The [representative
-load report](docs/runbooks/CAPACITY_2026-11-18.md) records a full ten-learner run with
-correctness checks passing but latency/error targets missed, plus measured backup
-size and import responsiveness. Real manual private backup/journal receipts and
+load report](docs/runbooks/CAPACITY_2026-11-18.md) records a passing full ten-learner
+15-minute API rerun after setting the Data API pool to four: zero errors/defects,
+read/check/submit p95 339/267/492 ms. Prior failures, measured backup size and the
+maximum-import responsiveness limitation remain documented. Real private backup/journal receipts and
 the controlled application restore have evidence; M5 remains incomplete.

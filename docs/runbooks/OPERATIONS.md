@@ -38,6 +38,14 @@ References: [Supabase pricing](https://supabase.com/pricing),
 
 ## Configuration and least privilege
 
+The development **Data API** pool is explicitly **four** (separate from Supavisor).
+The full 100-owner/ten-learner/15-minute run passes read/check/submit p95 at
+339/267/492 ms with zero errors after this setting change. It reduced the previous
+swap-pressure slowdown. Preserve this provider setting in environment/recovery
+instructions; the logical archive excludes provider configuration. See the
+[investigation and exact limits](PERFORMANCE_INVESTIGATION.md). No plan upgrade,
+global connection-limit change, RLS relaxation or product admission cap was used.
+
 Use separate projects/secrets for test and production. `.env` is ignored. Copy
 names from `.env.example`; never copy production credentials into previews or CI.
 The source repository must remain private. Do not include local tool folders,

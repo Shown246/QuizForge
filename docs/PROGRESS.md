@@ -1,5 +1,27 @@
 # Implementation progress
 
+## Managed-pool performance result — 18 November 2026
+
+The owner set the development Data API pool to **four**, verified as four request
+connections plus its listener. The formal hosted rerun passed on the full verified
+100-owner / 2,000-quiz / 4,000-version / 20,000-attempt / 400,000-answer fixture.
+In **900.593 seconds**, all ten actors completed **750 cycles and 130 imports**,
+making **7,270 requests**, with **zero unexpected requests, retries, lost actors,
+or failed scoring/isolation/data-loss assertions**. Read/check/submit p95:
+**339/267/492 ms**, meeting the 1s/1s/2s API targets. Identical submit retry p95 is
+233 ms. Peak database connections/active queries are 13/6; no lock wait, new deadlock
+or temporary spill. These results supersede the failed API load acceptance result;
+the older failed reports remain preserved. Rare outliers still occur (read max 8.27s;
+version-save p95 3.14s). [Full evidence](runbooks/PERFORMANCE_INVESTIGATION.md).
+
+Only the guarded load driver changed (named fixture selection, strict formal shape,
+pool metadata); syntax, lint, invalid-label guard and the actual full run pass.
+Application/runtime code is unchanged from the earlier passing CI. QA-05 stays
+unchecked because OPS-07 prerequisites remain deferred and the maximum 2 MiB import
+responsiveness limitation remains explicit; ordinary 100-question repaint passes.
+Live email, first natural scheduled backup, complete recovery/journal coverage and
+operator/release gates still prevent declaring M5 complete.
+
 Active QA-05 follow-up: [performance investigation checkpoint](runbooks/PERFORMANCE_INVESTIGATION.md)
 records bounded API/SQL probes, cleanup, measured IO wait and the next experiment.
 These diagnostics do not complete QA-05 or change the passing handoff/CI evidence.

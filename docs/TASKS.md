@@ -1118,7 +1118,7 @@ in-flight diagnostic calls improves progress p95 from 8,989 to 966 ms and submit
 to 1,283 ms; check remains 1,102 ms. All thirty temporary identities are cleaned.
 The owner set the managed Data API pool to four. Its unthrottled 900-call probe
 passes with progress/check/submit-retry p95 487/104/290 ms and all fixtures cleaned.
-The full representative workload is being rebuilt for formal hosted verification.
+The full representative hosted rerun now passes: 900.593 seconds, 7,270 requests, 750 completed cycles, zero errors or correctness defects; read/check/submit p95 339/267/492 ms. All 100 workload fixtures are cleaned.
 [Checkpoint and next action](./runbooks/PERFORMANCE_INVESTIGATION.md).
 
 **Owner:** Codex · **State:** IN_PROGRESS · The second real hosted 900-second run retained all ten learners, completing 481 cycles with zero failed scoring/isolation/data-loss assertions. It still fails: 80/4,745 unexpected requests (1.686%) and p95 read/check/submit 5,929/2,415/7,936 ms. Ordinary 100-question hosted mobile-emulated repaint is 115–239 ms; exact 2 MiB input remains slow. Test project is paused and original bypass revoked. Representative private backup run 44164344551 and local decryption pass; all 100 load fixtures are cleaned. OPS-07/live email prerequisites remain owner-deferred. [Evidence](./runbooks/CAPACITY_2026-11-18.md).

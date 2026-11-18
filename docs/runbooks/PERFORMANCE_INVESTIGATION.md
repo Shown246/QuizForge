@@ -1,5 +1,41 @@
 # QA-05 investigation checkpoint — 18 November 2026
 
+## Final full API load result
+
+The `managed-pool` hosted run **passes the API load targets**, with Data API pool four
+and no client concurrency limiter. All ten actors remain active for **900.593 seconds**:
+**7,270 requests, 750 completed cycles, 130 imports, 750 cross-owner denials,
+zero unexpected requests/retries and zero failed scoring/isolation/data-loss assertions**.
+
+| Operation | p50 | p95 | Maximum |
+| --- | ---: | ---: | ---: |
+| Read | 130 ms | 339 ms | 8,273 ms |
+| Practice check | 127 ms | 267 ms | 1,222 ms |
+| Submit | 168 ms | 492 ms | 2,805 ms |
+| Identical submit retry | 124 ms | 233 ms | 4,552 ms |
+| Version save | 203 ms | 3,137 ms | 4,519 ms |
+
+All required read/check/submit p95 limits pass; occasional outliers and the slower
+save path remain visible. Initial sign-ins took 289–2,884 ms, recorded separately
+and not independently classified as cold starts. Peak connections/active queries
+were 13/6, with no lock waits, new deadlocks or temporary spill. End physical database
+size was 124,573,363 bytes. The workload shape and retry/error accounting are unchanged.
+Private evidence: `.local/load-report-managed-pool.json`. Driver commit `94c94f4`;
+deployed application remains `6b98df3`, `dpl_6tQgP4ke5vx3vjUEPXe4TyGQS4fq`, Mumbai.
+
+The load project is paused again and the temporary `M5 managed-pool capacity rerun`
+bypass revoked. The platform-required replacement key is retained. Keep the managed
+Data API pool at four. This setting is provider configuration, not a SQL migration;
+record/reapply it deliberately for future authorized restoration or environments.
+The maximum 2 MiB import UI limitation and deferred OPS-07 prerequisites still keep
+QA-05 open; do not infer complete M5 readiness from this API result.
+
+Cleanup completed: all 100 marked workload identities and their quizzes, versions,
+attempts and answers are removed. The original six baseline Auth identities and two
+retained deletion-journal records are preserved. Private state is marked `cleaned`.
+
+The following investigation notes are retained as history; the timed run is finished.
+
 Current accepted source: `f0a3751`; final code CI 44222502354 passes. Full workload
 backup 44164344551 passes. Original 100-owner workload is cleaned and the Vercel
 load project remains paused. Email testing remains owner-deferred. No paid action,
@@ -54,9 +90,15 @@ review **107 ms**; aggregate p95 **289 ms**, maximum **507 ms**. All ten account
 were cleaned. This is strong evidence for retaining the smaller managed pool;
 it does not replace the representative hosted acceptance run.
 
-**Active full verification:** `scripts/operations/load-fixture.mjs seed
-sbbkhwkbhnylhnpsriru managed-pool 100 20 10` rebuilds the exact required workload.
-Private state is `.local/load-managed-pool.json`; do not duplicate this seed.
+**Active full verification:** The `managed-pool` seed completed and verified exactly
+100 owners, 2,000 quizzes, 4,000 versions, 20,000 completed attempts and 400,000
+answers (122,386,099 physical database bytes). The formal hosted run is ACTIVE,
+started around 03:36:32 UTC on 18 November, using driver commit `94c94f4` and the
+unchanged deployed app. Do not start another copy. Root execution session is 12388;
+live aggregate state is `.local/load-progress-managed-pool.json`, final report will
+be `.local/load-report-managed-pool.json`. First minute: 507 requests, 50 completed
+cycles, zero unexpected requests or failed actors. This is not a final result.
+Private fixture state is `.local/load-managed-pool.json`; do not duplicate its seed.
 The guarded load runner now accepts an optional fifth fixture label, preserving
 previous reports and the cleaned original fixture. Its formal 900-second path
 rejects incomplete workload shapes. Syntax and invalid-path guard checks pass.
