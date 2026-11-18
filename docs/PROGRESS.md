@@ -1,5 +1,36 @@
 # Implementation progress
 
+## Local CI preflight
+
+Both Application checks jobs passed locally on Windows using Node 24.18.0 and
+npm 11.15.0. The clean application run passed typecheck, lint, dependency and
+server-only checks, the production build, the browser credential audit, all 53
+unit tests, and all 10 Playwright tests, including the mobile guest Exam.
+
+The isolated development database run passed 16 database checks, 39 integration
+tests, and two backup tests. Both migration passes and database type generation
+succeeded with no generated type diff. All 20 signed-in browser tests passed
+against the development production build. GitHub's Ubuntu run is pending.
+
+## Manual GitHub Actions CI
+
+Application checks now uses `workflow_dispatch` as its only trigger. In GitHub,
+open **Actions**, select **Application checks**, choose **Run workflow**, and
+select `main` to run the application and database jobs. A manual run on another
+branch runs the application job only.
+
+## Guest Exam browser CI fix
+
+The mobile guest journey could check the previous question's already-selected
+Option A while Next was still saving the question position. Question two stayed
+unanswered, so Submit attempt opened the confirmation dialog and the expected
+score never appeared. The test now waits for question two, selects its answer,
+and verifies both answers are saved before submitting.
+
+Holding the browser's guest storage lock briefly reproduced the original score
+timeout locally. The updated test passed with the same delay, and all 10
+Playwright tests passed across desktop Chromium and Pixel 7 emulation.
+
 ## Create Quiz to Practice — 18 November 2026
 
 IMP-08 connects Create Quiz to the existing Practice player for signed-in and

@@ -42,11 +42,18 @@ test('guest import opens Practice directly and study results stay local', async 
     await page.getByRole('button', { name: 'Save quiz', exact: true }).click();
     await page.getByRole('button', { name: 'Start Exam', exact: true }).click();
     await expect(page.getByText('Edited question', { exact: true })).toBeVisible();
-    await page.getByRole('radio', { name: 'Option B', exact: true }).check(); await page.getByRole('radio', { name: 'Option A', exact: true }).check();
+    const optionA = page.getByRole('radio', { name: 'Option A', exact: true });
+    await page.getByRole('radio', { name: 'Option B', exact: true }).check();
+    await optionA.check();
     await expect(page.getByRole('button', { name: 'Check Answer', exact: true })).toHaveCount(0);
     await expect(page.getByText('A neuron is a nerve cell.', { exact: true })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Next', exact: true }).click(); await page.getByRole('radio', { name: 'Option A', exact: true }).check();
-    await page.getByRole('button', { name: 'Submit attempt', exact: true }).click(); await expect(page.getByText('Score: 2/2 (100%)', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    // Both questions have an Option A. Wait for navigation before checking it.
+    await expect(page.getByRole('heading', { name: 'Question 2 of 2', exact: true })).toBeVisible();
+    await optionA.check();
+    await expect(page.getByText('2 selected · 0 unanswered', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Submit attempt', exact: true }).click();
+    await expect(page.getByText('Score: 2/2 (100%)', { exact: true })).toBeVisible();
     await nav.getByRole('button', { name: 'Progress', exact: true }).click(); await expect(page.getByText('2 completed attempts · Average score: 75%', { exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.getByRole('button', { name: 'Review Guest biology (practice)', exact: true }).click();

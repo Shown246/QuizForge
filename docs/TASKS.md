@@ -31,6 +31,15 @@ production build and dependency boundaries. All pass; actual evidence follows
 in PROGRESS. Auth success responses in the guest suite are mocked; this does
 not claim hosted registration/email acceptance or a deployment.
 
+**Browser CI follow-up:** The guest Exam journey waits for question two before
+selecting its answer and verifies both answers are saved before submission.
+See the [CI regression record](./PROGRESS.md#guest-exam-browser-ci-fix).
+
+**CI trigger:** Start **Application checks** manually from GitHub Actions.
+Select `main` to include the database job.
+Both jobs passed the [local preflight](./PROGRESS.md#local-ci-preflight) on
+Windows using CI's Node and npm versions.
+
 ### 1.1 Task records and status
 
 Every task has a stable ID, completion checkbox, kind, explicit prerequisites, intended output, and acceptance evidence. An unchecked task is unfinished. Add an **Owner**, **State** (`IN_PROGRESS` or `BLOCKED`), and short note when claiming work; check the box only when the task meets its acceptance criteria. Preserve IDs when reordering tasks.
