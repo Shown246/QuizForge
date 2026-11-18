@@ -45,6 +45,35 @@ attempt/answer dead rows. No schema or service configuration has been changed.
 
 ## Next bounded check
 
+**Managed setting verified:** The owner set the development Data API pool to four.
+Observed PostgREST sessions fell to four request connections plus its listener.
+The `managed-four` probe removed the diagnostic client limiter and completed all
+ten actors/900 calls, with zero errors and passing score/progress/idempotency checks.
+Progress p95 **487 ms**, start **153 ms**, check **104 ms**, submit/retry **290 ms**,
+review **107 ms**; aggregate p95 **289 ms**, maximum **507 ms**. All ten accounts
+were cleaned. This is strong evidence for retaining the smaller managed pool;
+it does not replace the representative hosted acceptance run.
+
+**Active full verification:** `scripts/operations/load-fixture.mjs seed
+sbbkhwkbhnylhnpsriru managed-pool 100 20 10` rebuilds the exact required workload.
+Private state is `.local/load-managed-pool.json`; do not duplicate this seed.
+The guarded load runner now accepts an optional fifth fixture label, preserving
+previous reports and the cleaned original fixture. Its formal 900-second path
+rejects incomplete workload shapes. Syntax and invalid-path guard checks pass.
+After seeding completes, run:
+
+```powershell
+node --env-file=.env scripts/operations/load-run.mjs sbbkhwkbhnylhnpsriru managed-pool 900 10 managed-pool
+```
+
+The protected load project has been resumed with a new temporary bypass saved in
+ignored `.local/load-app.env`; deployment/runtime code is unchanged. Main development
+remains in maintenance. After the timed test, pause the load project, revoke only the
+new bypass noted `M5 managed-pool capacity rerun`, and clean the `managed-pool` fixture.
+Retain the platform-required replacement key. Do not repeat export/restore/CI or
+provider setup unrelated to these changes. Formal acceptance remains unverified
+until that run finishes; preserve the failed original reports.
+
 Run `mixed-four` completed the same ten actors and three-minute mixed scenario,
 with four simultaneous diagnostic API requests and queue wait included. All 900
 calls and score/progress/idempotency assertions passed. Progress p95 improved from
@@ -72,13 +101,11 @@ connection limit. If bounded concurrency materially improves latency and swap wa
 prepare a reversible Data API pool-size experiment (for example four, restoring the
 previous value afterward if worse), then obtain the necessary account action.
 
-**Concrete next action:** In the development project's Data API settings, record
-the previous Pool Size value (including Auto/blank), set the Data API pool to four,
-and save. This is not the Supavisor/database connection-pooling setting and changes
-no plan or security grant. If that control is unavailable, do not substitute another
-pool setting or create broader credentials. Ask the owner to identify the available
-control. After the change, check actual PostgREST backend count and repeat the same
-bounded unthrottled mixed probe. Restore the prior value if performance worsens.
+**Completed account action:** The owner saved Data API Pool Size four; the previous
+displayed value was not reported. Actual service backend count and the unthrottled
+mixed probe confirm the change and improvement. Do not ask for this step again.
+This is not Supavisor/database connection pooling and changes no plan or security
+grant. The next step is the full verification described above.
 
 References: [PostgREST 14 pool configuration](https://docs.postgrest.org/en/v14/references/configuration.html#db-pool),
 [Supabase Data API configuration](https://supabase.com/docs/reference/api/v1-update-postgrest-service-config).
