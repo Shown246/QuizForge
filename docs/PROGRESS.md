@@ -1,5 +1,23 @@
 # Implementation progress
 
+## Dark interface refresh — 20 November 2026
+
+FND-09 gives QuizForge a charcoal and mint theme, a landing page with a
+Practice example, and consistent navigation, forms, collection and quiz cards,
+progress summaries, player choices, and results. Dark mode applies even when
+the system preference is light. The presentation uses the existing routes and
+study workflows with no new dependencies.
+
+The production build, typecheck, lint, dependency boundaries, browser
+credential audit, 53 unit tests, and 10 Playwright tests passed. The browser
+suite covers desktop Chromium and Pixel 7 emulation. Additional Chromium checks
+found no horizontal overflow on the landing page from 320 to 1440 pixels. The
+axe-core WCAG 2.0/2.1 A and AA rules reported no violations on the sampled
+landing, sign-in, guest dashboard, authoring, Practice, and results screens.
+The signed-in browser suite requires an isolated development backend. The
+available local configuration targets production, so the browser checks used
+placeholder credentials.
+
 ## Local CI preflight
 
 Both Application checks jobs passed locally on Windows using Node 24.18.0 and

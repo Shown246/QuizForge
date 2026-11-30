@@ -80,16 +80,21 @@ export function GuestWorkspace() {
     const history = workspace.attempts.filter(a => a.completedAt !== undefined).sort((a, b) => b.completedAt! - a.completedAt!);
     const expires = (createdAt: number) => new Date(createdAt + GUEST_LIFETIME).toLocaleString();
     return <>
-        <aside aria-label="Guest mode"><strong>Guest mode</strong><p>Stored only in this browser. Each item expires seven days after creation; edits and visits do not extend it. Signing in or creating an account deletes all guest work. Clearing browser storage also removes it.</p>
+        <aside className="guest-notice" aria-label="Guest mode"><strong>Guest mode</strong><p>Stored only in this browser. Each item expires seven days after creation; edits and visits do not extend it. Signing in or creating an account deletes all guest work. Clearing browser storage also removes it.</p>
             <Link href="/sign-in">Sign in</Link>{' · '}<Link href="/sign-up">Create account</Link></aside>
-        <nav aria-label="Guest navigation">{(['dashboard', 'collections', 'quizzes', 'progress', 'settings'] as const).map(item => <button key={item} aria-current={view === item ? 'page' : undefined} onClick={() => navigate(item)}>{item === 'quizzes' ? 'My Quizzes' : item[0].toUpperCase() + item.slice(1)}</button>)}<button disabled={busy} onClick={() => void openEditor()}>Create Quiz</button></nav>
+        <nav className="guest-nav" aria-label="Guest navigation">{(['dashboard', 'collections', 'quizzes', 'progress', 'settings'] as const).map(item => <button key={item} aria-current={view === item ? 'page' : undefined} onClick={() => navigate(item)}>{item === 'quizzes' ? 'My Quizzes' : item[0].toUpperCase() + item.slice(1)}</button>)}<button className="button-primary" disabled={busy} onClick={() => void openEditor()}>Create Quiz</button></nav>
         <p role="alert">{notice}</p>
-        {view === 'dashboard' && <section><h1>Guest dashboard</h1><dl><dt>Saved quizzes</dt><dd>{workspace.quizzes.length}</dd><dt>Collections</dt><dd>{workspace.collections.length}</dd><dt>Completed attempts</dt><dd>{summary.completed}</dd><dt>Average score</dt><dd>{summary.average === null ? 'No completed attempts' : `${Number(summary.average.toFixed(1))}%`}</dd></dl>
+        {view === 'dashboard' && <section><h1>Guest dashboard</h1><dl className="metrics">
+                <div><dt>Saved quizzes</dt><dd>{workspace.quizzes.length}</dd></div>
+                <div><dt>Collections</dt><dd>{workspace.collections.length}</dd></div>
+                <div><dt>Completed attempts</dt><dd>{summary.completed}</dd></div>
+                <div><dt>Average score</dt><dd>{summary.average === null ? 'No completed attempts' : `${Number(summary.average.toFixed(1))}%`}</dd></div>
+            </dl>
             {!workspace.quizzes.length && <p>Create a collection, then import your first quiz to begin studying.</p>}
             {!!workspace.draft && <button onClick={() => setView('editor')}>Resume quiz draft</button>}
-            <h2>Unfinished attempts</h2>{!workspace.attempts.some(a => a.completedAt === undefined) && <p>No unfinished attempts.</p>}
+            <h2>Unfinished attempts</h2>{!workspace.attempts.some(a => a.completedAt === undefined) && <p className="empty-state">No unfinished attempts.</p>}
             <ul>{workspace.attempts.filter(a => a.completedAt === undefined).map(a => <li key={a.id}><button onClick={() => { setAttemptId(a.id); setView('attempt'); }}>Resume {a.title} ({a.mode})</button> · Expires {expires(a.createdAt)}</li>)}</ul>
-            <h2>Recent results</h2>{!history.length && <p>No completed attempts yet.</p>}<ul>{history.slice(0, 5).map(a => <li key={a.id}><button onClick={() => { setAttemptId(a.id); setView('attempt'); }}>Review {a.title} ({a.mode})</button> · {Number(result(a).percentage.toFixed(1))}%</li>)}</ul>
+            <h2>Recent results</h2>{!history.length && <p className="empty-state">No completed attempts yet.</p>}<ul>{history.slice(0, 5).map(a => <li key={a.id}><button onClick={() => { setAttemptId(a.id); setView('attempt'); }}>Review {a.title} ({a.mode})</button> · {Number(result(a).percentage.toFixed(1))}%</li>)}</ul>
         </section>}
         {view === 'collections' && <section><h1>Guest collections</h1><form onSubmit={async e => {
             e.preventDefault(); setBusy(true);
@@ -97,14 +102,14 @@ export function GuestWorkspace() {
             if (response) { setName(''); setDescription(''); setCollectionId(''); }
             setBusy(false);
         }}><h2>{collectionId ? 'Edit collection' : 'Create collection'}</h2><label>Collection name<input required maxLength={120} value={name} onChange={e => setName(e.target.value)}/></label><label>Description<textarea maxLength={2000} value={description} onChange={e => setDescription(e.target.value)}/></label><button disabled={busy}>Save collection</button>{collectionId && <button type="button" onClick={() => { setCollectionId(''); setName(''); setDescription(''); }}>Cancel edit</button>}</form>
-            {!workspace.collections.length && <p>No collections yet.</p>}<ul>{workspace.collections.map(c => {
+            {!workspace.collections.length && <p className="empty-state">No collections yet.</p>}<ul className="catalog" role="list">{workspace.collections.map(c => {
                 const children = workspace.quizzes.filter(q => q.collectionId === c.id);
                 const attempted = children.filter(q => workspace.attempts.some(a => a.quizId === q.id && a.completedAt !== undefined)).length;
                 return <li key={c.id}><h2>{c.name}</h2><p>{c.description}</p><p>{children.length} quizzes · {attempted} of {children.length} attempted · Expires {expires(c.createdAt)}</p><button onClick={() => { setFilter(c.id); setView('quizzes'); }}>View quizzes</button>{' '}<button onClick={() => { setCollectionId(c.id); setName(c.name); setDescription(c.description); }}>Edit {c.name}</button>{' '}<button onClick={() => setDeleteTarget({ kind: 'collection', id: c.id, name: c.name })}>Delete {c.name}</button></li>;
             })}</ul></section>}
         {view === 'quizzes' && <section><h1>Guest quizzes</h1><label>Filter by collection<select value={filter} onChange={e => setFilter(e.target.value)}><option value="">All collections</option>{workspace.collections.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-            {!quizzes.length && <p>No quizzes here. Create a collection and import quiz JSON.</p>}
-            <ul>{quizzes.map(q => <li key={q.id}><h2>{q.title}</h2><p>{q.document.questions.length} questions · Version {q.versionNumber} · Expires {expires(q.createdAt)}</p><p>{q.document.topic ?? 'No topic'} · {q.document.difficulty ?? 'Unspecified difficulty'}</p>
+            {!quizzes.length && <p className="empty-state">No quizzes here. Create a collection and import quiz JSON.</p>}
+            <ul className="catalog" role="list">{quizzes.map(q => <li key={q.id}><h2>{q.title}</h2><p>{q.document.questions.length} questions · Version {q.versionNumber} · Expires {expires(q.createdAt)}</p><p>{q.document.topic ?? 'No topic'} · {q.document.difficulty ?? 'Unspecified difficulty'}</p>
                 <button disabled={busy} onClick={() => void begin(q.id, workspace.preferences.defaultMode)}>Start {workspace.preferences.defaultMode === 'practice' ? 'Practice' : 'Exam'}</button>{' '}
                 <button disabled={busy} onClick={() => void begin(q.id, workspace.preferences.defaultMode === 'practice' ? 'exam' : 'practice')}>Start {workspace.preferences.defaultMode === 'practice' ? 'Exam' : 'Practice'}</button>{' '}
                 <button onClick={() => void openEditor(q.id)}>Edit {q.title}</button>{' '}<button onClick={() => setDeleteTarget({ kind: 'quiz', id: q.id, name: q.title })}>Delete {q.title}</button>

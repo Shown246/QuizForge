@@ -195,6 +195,20 @@ Local Supabase, synthetic data, and email capture support development while exte
 
 **Verify:** A clean runner executes current checks and reports failures; instructions reproduce local setup. CI does not connect to production or send production email.
 
+### FND-09 — Refresh the application in dark mode
+
+- [x] Complete
+
+**Kind:** CODE · **Depends on:** FND-07
+
+**Deliver:** Apply a shared dark theme to the public, guest, and account
+interfaces. Refresh the landing page, navigation, form controls, lists, player,
+and results using the existing routes and study workflows.
+
+**Verify:** Check dark mode under a light system preference, keyboard skip
+navigation, active navigation, narrow layouts, and existing guest study
+journeys. Verification details are in [PROGRESS.md](./PROGRESS.md).
+
 ### CON-01 — Implement the shared import schema and semantic contract
 
 - [x] Complete

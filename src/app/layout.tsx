@@ -6,5 +6,12 @@ export const metadata: Metadata = { title: 'QuizForge', description: 'Turn revie
 export default function Layout({ children }: Readonly<{
     children: React.ReactNode;
 }>) {
-    return <html lang="en"><body><a className="skip" href="#main">Skip to content</a><header><Link href="/">QuizForge</Link><MainNavigation/></header><main id="main">{children}</main></body></html>;
+    return <html lang="en"><body>
+        <a className="skip" href="#main">Skip to content</a>
+        <header className="site-header"><div className="site-header-inner">
+            <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true"/>QuizForge</Link>
+            <MainNavigation/>
+        </div></header>
+        <main id="main" tabIndex={-1}>{children}</main>
+    </body></html>;
 }

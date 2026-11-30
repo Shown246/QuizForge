@@ -3,7 +3,7 @@ import { Markdown, Explanation } from '../../../lib/markdown/Markdown';
 import { type EditableQuestion, move, removeOption } from '../domain/editor';
 export function QuestionEditor({ questions, onChange, disabled }: { questions: EditableQuestion[]; onChange: (questions: EditableQuestion[]) => void; disabled: boolean }) {
     function update(index: number, value: EditableQuestion) { onChange(questions.map((q, i) => i === index ? value : q)); }
-    return <fieldset disabled={disabled}><legend>Questions and preview</legend>{questions.map((q, i) => <section key={q.id} aria-label={`Question ${i + 1}`}>
+    return <fieldset disabled={disabled}><legend>Questions and preview</legend>{questions.map((q, i) => <section className="panel" key={q.id} aria-label={`Question ${i + 1}`}>
         <h2>Question {i + 1}</h2><label>Question text<textarea aria-label="Question text" value={q.text} onChange={e => update(i, { ...q, text: e.target.value })}/></label><Markdown source={q.text}/>
         <fieldset><legend>Options — choose one correct answer</legend>{q.options.map((o, j) => <div key={o.id}>
             <label><input type="radio" name={q.id} checked={q.correctId === o.id} onChange={() => update(i, { ...q, correctId: o.id })}/>Correct option {String.fromCharCode(65 + j)}</label>
